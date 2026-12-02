@@ -347,12 +347,17 @@ export class CookingTaskInitiator {
         // Interior items
         await this.bot.chat(`/setblock ${startX + 4} ${startY + 1} ${startZ + 3} crafting_table`);
         await this.bot.chat(`/setblock ${startX + 4} ${startY + 1} ${startZ + 5} furnace`);
-        // Add fuel to the furnace
-        await this.bot.chat(`/data merge block ${startX + 4} ${startY + 1} ${startZ + 5} {Items:[{Slot:1b,id:"minecraft:coal",Count:64b}]}`)
+        // Add fuel to the furnace. Research fix: item stacks use "count:64" since 1.20.5; the old "Count:64b" was
+        // ignored on our 1.21.6 server and left 1 coal (one 80 s burn), with no other fuel in the flat world.
+        await this.bot.chat(`/data merge block ${startX + 4} ${startY + 1} ${startZ + 5} {Items:[{Slot:1b,id:"minecraft:coal",count:64}]}`)
         await this.bot.chat(`/setblock ${startX + 4} ${startY + 1} ${startZ + 7} smoker`);
         // Add fuel to the smoker
-        await this.bot.chat(`/data merge block ${startX + 4} ${startY + 1} ${startZ + 7} {Items:[{Slot:1b,id:"minecraft:coal",Count:64b}]}`)
+        await this.bot.chat(`/data merge block ${startX + 4} ${startY + 1} ${startZ + 7} {Items:[{Slot:1b,id:"minecraft:coal",count:64}]}`)
         await this.bot.chat(`/setblock ${startX + depth - 3} ${startY + 1} ${startZ + 2} bed`);
+        // Research: the judges and the dashboard read "World setup:" lines (the coal in the furnace and smoker is the only
+        // fuel in the world; judges who did not know that concluded "no coal existed").
+        console.log(`World setup: house at ${startX},${startY},${startZ} with a crafting table at ${startX + 4},${startY + 1},${startZ + 3}, `
+            + `a furnace at ${startX + 4},${startY + 1},${startZ + 5} and a smoker at ${startX + 4},${startY + 1},${startZ + 7}, each with 64 coal in its fuel slot`);
         await new Promise(resolve => setTimeout(resolve, 300));
     }
 }

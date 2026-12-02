@@ -1,5 +1,16 @@
 import {Vec3} from 'vec3';
 
+// Research fix: a torch, sign, banner, head or coral fan placed against the side of a block is a different block
+// ("wall_torch", "oak_wall_sign", ...). The church blueprint has 4 torches with air below them, where only a wall torch
+// can exist, so they could never match (every church run was capped at 337/341) and the check asked the agent to
+// "Replace the wall_torch with a torch", which cannot be done. Both forms count as the blueprint block.
+const WALL_FORM = /^(.*?)(torch|sign|banner|head|skull|fan)$/;
+export function blockMatches(actual, expected) {
+    if (actual === expected) return true;
+    const m = WALL_FORM.exec(expected || '');
+    return !!m && actual === `${m[1]}wall_${m[2]}`;
+}
+
 export class ConstructionTaskValidator {
     constructor(data, agent) {
         this.blueprint = new Blueprint(data.blueprint);
@@ -18,7 +29,30 @@ export class ConstructionTaskValidator {
             }
             let total_blocks = result.mismatches.length + result.matches.length;
             score = (result.matches.length / total_blocks) * 100;
-            console.log(`Task score: ${score}%`);
+            // Research: an agent far from the build has some of its chunks unloaded, and those blocks read as air, so its
+            // score is too low (an agent ~200 blocks away scored a 67% church as 0%, and that was the run's last score
+            // line). Only full views are logged as "Task score"; the returned score is unchanged.
+            // Research log cleanup: one agent (agent 0) logs the score timeline; every agent logging every change wrote
+            // each change once per agent (6x with 6 agents). The final score is logged by every agent at the end
+            // (agent.js checkTaskDone, "Task ended with score"), with "unloaded" marking a partial view.
+            const scorer = this.agent.count_id === 0;
+            if (result.unloaded > 0) {
+                if (scorer && !this.partial_view) console.log(`Task score not logged: ${result.unloaded} blueprint blocks are outside this agent's loaded area`);
+                this.partial_view = true;
+                this.last_logged_score = undefined; // log again as soon as the whole build is in view
+                return { "valid": valid, "score": score, "unloaded": result.unloaded };
+            }
+            this.partial_view = false;
+            // Research: logged only when it changes (it is checked several times a second, and those repeated lines
+            // were ~40% of agents.log), with the correct/total blocks of each level.
+            if (scorer && score !== this.last_logged_score) {
+                this.last_logged_score = score;
+                const lv = {};
+                for (const m of result.matches) { const e = lv[m.level] || (lv[m.level] = [0, 0]); e[0]++; e[1]++; }
+                for (const m of result.mismatches) { const e = lv[m.level] || (lv[m.level] = [0, 0]); e[1]++; }
+                const levels = Object.keys(lv).sort((a, b) => a - b).map(l => `${l}:${lv[l][0]}/${lv[l][1]}`).join(' ');
+                console.log(`Task score: ${score}% | levels ${levels}`);
+            }
             return {
                 "valid": valid, 
                 "score": score
@@ -47,6 +81,7 @@ export function resetConstructionWorld(bot, blueprint) {
 export function checkLevelBlueprint(agent, levelNum) {
     const blueprint = agent.task.blueprint;
     const bot = agent.bot;
+    if (!blueprint.data.levels[levelNum]) return levelMissing(levelNum); // research fix: used to throw (see below)
     const result = blueprint.checkLevel(bot, levelNum);
     if (result.mismatches.length === 0) {
         return `Level ${levelNum} is correct`;
@@ -56,9 +91,14 @@ export function checkLevelBlueprint(agent, levelNum) {
     }
 }
 
+// Research fix: !checkBlueprintLevel / !getBlueprintLevel with a level the blueprint does not have threw "Cannot read
+// properties of undefined (reading 'coordinates')", which reached the agent as a failed un-awaited call in its own code.
+function levelMissing(levelNum) {
+    return `Level ${levelNum} does not exist in the blueprint.`;
+}
+
 export function checkBlueprint(agent) {
     console.log('Checking blueprint...');
-    console.log(agent);
     const blueprint = agent.task.blueprint;
     const bot = agent.bot;
     const result = blueprint.check(bot);
@@ -102,6 +142,7 @@ export class Blueprint {
     }
     explainLevel(levelNum) {
         const levelData = this.data.levels[levelNum];
+        if (!levelData) return levelMissing(levelNum);
         var explanation = `Level ${levelData.level} `;
         explanation += `starting at coordinates X: ${levelData.coordinates[0]}, Y: ${levelData.coordinates[1]}, Z: ${levelData.coordinates[2]}`;
         let placement_string = this._getPlacementString(levelData.placement);
@@ -146,14 +187,17 @@ export class Blueprint {
         const levels = this.data.levels;
         const mismatches = [];
         const matches = [];
+        let unloaded = 0;
         for (let i = 0; i < levels.length; i++) {
             const result = this.checkLevel(bot, i);
             mismatches.push(...result.mismatches);
             matches.push(...result.matches);
+            unloaded += result.unloaded || 0;
         }
         return {
             "mismatches": mismatches,
-            "matches": matches
+            "matches": matches,
+            "unloaded": unloaded // blueprint positions in chunks this bot has not loaded (read as air above)
         };
     }
     checkLevel(bot, levelNum) {
@@ -162,18 +206,20 @@ export class Blueprint {
         const placement = levelData.placement;
         const mismatches = [];
         const matches = [];
-    
+        let unloaded = 0;
+
         for (let zOffset = 0; zOffset < placement.length; zOffset++) {
             const row = placement[zOffset];
             for (let xOffset = 0; xOffset < row.length; xOffset++) {
                 const blockName = row[xOffset];
-    
+
                 const x = startCoords[0] + xOffset;
                 const y = startCoords[1];
                 const z = startCoords[2] + zOffset;
 
                 try {
                     const blockAtLocation = bot.blockAt(new Vec3(x, y, z));
+                    if (!blockAtLocation) unloaded++; // chunk not loaded by this bot: unknown, read as air (as before)
                     const actualBlockName = blockAtLocation ? bot.registry.blocks[blockAtLocation.type].name : "air";
 
                     // Skip if both expected and actual block are air
@@ -181,7 +227,7 @@ export class Blueprint {
                         continue;
                     }
 
-                    if (actualBlockName !== blockName) {
+                    if (!blockMatches(actualBlockName, blockName)) {
                         mismatches.push({
                             level: levelData.level,
                             coordinates: [x, y, z],
@@ -204,7 +250,8 @@ export class Blueprint {
         }
         return {
             "mismatches": mismatches,
-            "matches": matches
+            "matches": matches,
+            "unloaded": unloaded
         };
     }
 

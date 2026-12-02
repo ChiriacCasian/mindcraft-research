@@ -100,7 +100,9 @@ const modes_list = [
         max_stuck_time: 20,
         prev_dig_block: null,
         update: async function (agent) {
-            if (agent.isIdle()) { 
+            // Research fix: an action that only waits for the model to write its code (!newAction) is not trying to
+            // move, so it is not stuck; unstuck used to interrupt (abandon) it after 20 s of waiting.
+            if (agent.isIdle() || agent.actions.current_token?.awaiting_model) {
                 this.prev_location = null;
                 this.stuck_time = 0;
                 return; // don't get stuck when idle
@@ -124,8 +126,13 @@ const modes_list = [
                 this.stuck_time = 0;
                 execute(this, agent, async () => {
                     const crashTimeout = setTimeout(() => { agent.cleanKill("Got stuck and couldn't get unstuck") }, 10000);
-                    await skills.moveAway(bot, 5);
-                    clearTimeout(crashTimeout);
+                    // Cancel the kill timer however moveAway ends: when it is interrupted by a new command or throws
+                    // (e.g. PathStopped) the old code left the timer armed and killed a working agent 10s later.
+                    try {
+                        await skills.moveAway(bot, 5);
+                    } finally {
+                        clearTimeout(crashTimeout);
+                    }
                     say(agent, 'I\'m free.');
                 });
             }
@@ -242,18 +249,45 @@ const modes_list = [
         on: true,
         active: false,
         distance: 0.5,
+        // Research fix (elbow_room thrash): retries back off when the bot cannot keep its distance (crowd)
+        attempts: 0, // attempts since the bot last had elbow room for clear_time seconds
+        last_attempt_end: 0,
+        clear_since: 0,
+        clear_time: 3,
         update: async function (agent) {
             const player = world.getNearestEntityWhere(agent.bot, entity => entity.type === 'player', this.distance);
-            if (player) {
-                execute(this, agent, async () => {
-                    // wait a random amount of time to avoid identical movements with other bots
-                    const wait_time = Math.random() * 1000;
-                    await new Promise(resolve => setTimeout(resolve, wait_time));
-                    if (player.position.distanceTo(agent.bot.entity.position) < this.distance) {
-                        await skills.moveAwayFromEntity(agent.bot, player, this.distance);
-                    }
-                });
+            const now = Date.now();
+            if (!player) {
+                if (!this.clear_since) this.clear_since = now;
+                if (now - this.clear_since >= this.clear_time * 1000) this.attempts = 0;
+                return;
             }
+            this.clear_since = 0;
+            // 1st and 2nd attempt at once, then 2, 4, 8, ... up to 60 s after the previous attempt ended
+            const backoff = this.attempts < 2 ? 0 : Math.min(1000 * 2 ** (this.attempts - 1), 60000);
+            if (now - this.last_attempt_end < backoff) return;
+            this.attempts++;
+            execute(this, agent, async () => {
+                try {
+                    // wait a random amount of time to avoid identical movements with other bots (stop early if interrupted)
+                    const until = Date.now() + Math.random() * 1000;
+                    while (Date.now() < until && !agent.bot.interrupt_code)
+                        await new Promise(resolve => setTimeout(resolve, 50));
+                    // The pathfinder compares block positions: with the players in different blocks (or one on farmland
+                    // or a slab) range 0.5 already counted as reached and the bot never moved. Widen it until it moves.
+                    for (let range = this.distance; range <= this.distance + 2 && !agent.bot.interrupt_code &&
+                            player.position.distanceTo(agent.bot.entity.position) < this.distance; range += 1) {
+                        const start = agent.bot.entity.position.clone();
+                        await skills.moveAwayFromEntity(agent.bot, player, range);
+                        if (agent.bot.entity.position.distanceTo(start) > 0.1) break; // moved; if still close, retry later
+                        await new Promise(resolve => setTimeout(resolve, 300)); // the other player may be moving away
+                    }
+                } catch (err) {
+                    // interrupted, or no path away: the back-off above limits the retries
+                } finally {
+                    this.last_attempt_end = Date.now();
+                }
+            });
         }
     },
     {
@@ -397,10 +431,16 @@ class ModeController {
     }
 
     async update() {
+        // Research fix (mode thrash): while a command waits for the current action to stop, start no mode except
+        // self_preservation (drowning, burning, dying). A mode started now only took the action slot back (elbow_room
+        // did so for minutes) and the command never ran. Modes run as before once the command has started, and those
+        // that interrupt it still do.
+        const command_pending = _agent.actions.isCommandPending();
         if (_agent.isIdle()) {
             this.unPauseAll();
         }
         for (let mode of modes_list) {
+            if (command_pending && mode.name !== 'self_preservation') continue;
             let interruptible = mode.interrupts.some(i => i === 'all') || mode.interrupts.some(i => i === _agent.actions.currentActionLabel);
             if (mode.on && !mode.paused && !mode.active && (_agent.isIdle() || interruptible)) {
                 await mode.update(_agent);

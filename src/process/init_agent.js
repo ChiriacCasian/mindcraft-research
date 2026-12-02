@@ -1,3 +1,4 @@
+import '../utils/log_prefix.js'; // must stay first: timestamps + agent name on every log line
 import { Agent } from '../agent/agent.js';
 import { serverProxy } from '../agent/mindserver_proxy.js';
 import yargs from 'yargs';
@@ -37,12 +38,25 @@ const argv = yargs(args)
     })
     .argv;
 
+// Research fix: a promise rejection nobody handles, typically model-written !newAction code that calls an async skill
+// or bot method without await, used to crash the whole agent process (Node's default), restarting the agent and
+// losing what it was doing. Once the agent is running, log it and put it in the agent's history instead, like any
+// other error from its code. Before that (startup), keep the old behaviour: exit so the agent is restarted.
+let runningAgent = null;
+process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled promise rejection:', reason?.stack || reason);
+    if (!runningAgent?.history) process.exit(1);
+    const msg = String(reason?.message || reason).replace(/\s+/g, ' ').slice(0, 400);
+    runningAgent.history.add('system', `An async call that was not awaited failed: ${msg}`);
+});
+
 (async () => {
     try {
         console.log('Connecting to MindServer');
         await serverProxy.connect(argv.name, argv.port);
         console.log('Starting agent');
         const agent = new Agent();
+        runningAgent = agent;
         serverProxy.setAgent(agent);
         await agent.start(argv.load_memory, argv.init_message, argv.count_id);
     } catch (error) {

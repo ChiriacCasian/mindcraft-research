@@ -38,7 +38,8 @@ export async function createAgent(settings) {
     settings = JSON.parse(JSON.stringify(settings));
     let agent_name = settings.profile.name;
     const agentIndex = agent_count++;
-    const viewer_port = 3000 + agentIndex;
+    // must match browser_viewer.js, which listens on viewer_port_base + count_id (research slots use 3000 + 10 * slot)
+    const viewer_port = (settings.viewer_port_base ?? 3000) + agentIndex;
     registerAgent(settings, viewer_port);
     let load_memory = settings.load_memory || false;
     let init_message = settings.init_message || null;

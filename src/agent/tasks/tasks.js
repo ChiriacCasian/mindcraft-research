@@ -1,5 +1,5 @@
 import { readFileSync , writeFileSync, existsSync} from 'fs';
-import { executeCommand } from '../commands/index.js';
+import { executeCommand, getCommand } from '../commands/index.js';
 import { getPosition } from '../library/world.js';
 import { ConstructionTaskValidator, Blueprint } from './construction_tasks.js';
 import { CookingTaskInitiator } from './cooking_tasks.js';
@@ -302,7 +302,10 @@ export class Task {
     }
 
     updateAvailableAgents(agents) {
-        this.available_agents = agents
+        // Research fix: the MindServer now sends agent objects ({name, in_game, ...}); this list is used as names
+        // (the opening !startConversation went to "[object Object]" in every run, teleports failed). Keep every
+        // registered agent, in game or not, as before, so the agent-count checks are unchanged.
+        this.available_agents = agents.map(a => (typeof a === 'string' ? a : a.name));
     }
 
     // Add this method if you want to manually reset the hells_kitchen progress
@@ -386,7 +389,7 @@ export class Task {
             if (elapsedTime >= this.taskTimeout) {
                 console.log('Task timeout reached. Task unsuccessful.');
                 if (res) {
-                    return {"message": 'Task timeout reached', "score": res.score};
+                    return {"message": 'Task timeout reached', "score": res.score, "unloaded": res.unloaded};
                 } else {
                     return {"message": 'Task timeout reached', "score": 0};
                 }
@@ -402,7 +405,10 @@ export class Task {
             agentGoal += "You have to collaborate with other agents/bots, namely " + this.available_agents.filter(n => n !== this.name).join(', ') + " to complete the task as soon as possible by dividing the work among yourselves.";
             console.log(`Setting goal for agent ${this.agent.count_id}: ${agentGoal}`);
         }
-        await executeCommand(this.agent, `!goal("${agentGoal}")`);
+        // Research fix: this used to go through the command parser as !goal("..."), which rejects text containing double
+        // quotes; every cooking goal quotes its recipe steps, so cooking agents never got a goal. Run !goal directly.
+        if (agentGoal)
+            await getCommand('!goal').perform(this.agent, agentGoal);
     }
 
     async initBotTask() {
@@ -412,9 +418,11 @@ export class Task {
         //wait for a bit so inventory is cleared
         await new Promise((resolve) => setTimeout(resolve, 500));
 
-        if (this.data === null)
+        if (this.data === null) {
+            await this.setAgentGoal();
             return;
-        
+        }
+
         if (this.task_type === 'cooking') {
             this.initiator = new CookingTaskInitiator(this.data, this.agent.bot);
         } else {
@@ -438,8 +446,7 @@ export class Task {
             let initialInventory = {};
             
             initialInventory = this.data.initial_inventory[this.agent.count_id.toString()] || {};
-            console.log("Initial inventory for agent", this.agent.count_id, ":", initialInventory);
-            console.log("")
+            console.log(`Initial inventory for agent ${this.agent.count_id}: ${JSON.stringify(initialInventory)}`); // (research: one line)
 
             if (this.data.human_count > 0 && this.agent.count_id === 0) {
                 // this.num_humans = num_keys - this.data.num_agents;
@@ -462,7 +469,6 @@ export class Task {
                     }
                 }
             }
-            console.log(this.data.initial_inventory);
 
             // Assign inventory items
             for (let key of Object.keys(initialInventory)) {
@@ -475,6 +481,10 @@ export class Task {
             // Wait briefly for inventory commands to complete
             await new Promise((resolve) => setTimeout(resolve, 500));
         }
+
+        // Research fix: set the goal (starts self-prompting) only now that the inventory is in place; it used to be set
+        // at spawn, before the inventory arrived. It is set again at the end, as before.
+        await this.setAgentGoal();
 
         if (this.initiator && this.agent.count_id === 0) {
             await this.initiator.init();

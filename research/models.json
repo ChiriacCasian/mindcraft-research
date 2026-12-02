@@ -1,0 +1,85 @@
+{
+  "_comment": "Short name -> model spec for MODELS=a,b in research/run_task.sh. Foundry entries use Entra ID (az login) on casian-5306-resource (Microsoft Azure Sponsorship subscription, rg-ekkiechat-dev); 'model' is the deployment name. Names not listed here pass through as plain model strings (e.g. claude-haiku-5-5 via ANTHROPIC_API_KEY).",
+  "opus": {
+    "api": "foundry",
+    "model": "claude-opus-5-5",
+    "params": {
+      "family": "anthropic",
+      "resource": "casian-5306-resource",
+      "max_tokens": 8192
+    }
+  },
+  "fable": {
+    "api": "foundry",
+    "model": "claude-fable-5-1",
+    "params": {
+      "family": "anthropic",
+      "resource": "casian-5306-resource",
+      "max_tokens": 8192
+    }
+  },
+  "sonnet": "claude-sonnet-5-5",
+  "gpt54mini": {
+    "api": "foundry",
+    "model": "gpt-5.4-mini",
+    "params": {
+      "family": "openai",
+      "resource": "casian-5306-resource",
+      "max_completion_tokens": 4096
+    }
+  },
+  "gpt6astra": {
+    "api": "foundry",
+    "model": "gpt-6-astra",
+    "params": {
+      "family": "openai",
+      "resource": "casian-5306-resource",
+      "max_completion_tokens": 4096
+    }
+  },
+  "gpt61sol": {
+    "api": "foundry",
+    "model": "gpt-6.1-sol",
+    "params": {
+      "family": "openai",
+      "resource": "casian-5306-resource",
+      "max_completion_tokens": 4096
+    }
+  },
+  "deepseek-flash": {
+    "api": "foundry",
+    "model": "DeepSeek-V4-Flash",
+    "params": {
+      "family": "openai",
+      "resource": "casian-5306-resource",
+      "max_tokens": 4096
+    }
+  },
+  "grok-fast": {
+    "api": "foundry",
+    "model": "grok-4-1-fast-non-reasoning",
+    "params": {
+      "family": "openai",
+      "resource": "casian-5306-resource",
+      "max_tokens": 4096
+    }
+  },
+  "grok-fast-r": {
+    "api": "foundry",
+    "model": "grok-4-1-fast-reasoning",
+    "params": {
+      "family": "openai",
+      "resource": "casian-5306-resource",
+      "max_tokens": 8192
+    }
+  },
+  "gpt-luna": {
+    "api": "foundry",
+    "model": "gpt-6-luna",
+    "params": {
+      "family": "openai",
+      "resource": "casian-5306-resource",
+      "max_completion_tokens": 4096
+    }
+  }
+}

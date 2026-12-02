@@ -1,0 +1,8 @@
+# run output and local state (not source)
+results/
+slots/
+dashboard/job_logs/
+dashboard/launcher_state.json
+dashboard/server.log
+dashboard/server.out
+dashboard/task_overrides/

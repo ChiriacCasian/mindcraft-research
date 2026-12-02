@@ -48,7 +48,10 @@ export function logoutAgent(agentName) {
 export function createMindServer(host_public = false, port = 8080) {
     const app = express();
     server = http.createServer(app);
-    io = new Server(server);
+    // Research fix: an agent whose process is busy (e.g. a long synchronous block search) cannot answer socket.io
+    // pings; with the default 20 s timeout it was dropped and killed itself (restart). A dead process still
+    // disconnects at once (its socket closes); only frozen ones get the longer grace period.
+    io = new Server(server, { pingInterval: 25000, pingTimeout: 120000 });
 
     // Serve static files
     const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -202,7 +205,20 @@ export function createMindServer(host_public = false, port = 8080) {
                 console.warn(`Agent ${agentName} tried to send a message but is not logged in`);
                 return;
             }
-            console.log(`${curAgentName} sending message to ${agentName}: ${json.message}`);
+            // The target may be mid-restart (process killed, socket not reconnected yet);
+            // emitting on a null socket used to crash the whole MindServer and end the run.
+            if (!agent_connections[agentName].socket) {
+                console.warn(`${curAgentName} sending message to ${agentName} dropped: ${agentName} is restarting`);
+                // Research fix: the sender used to get no sign of this and waited for a reply; tell it (conversation.js
+                // turns this into a delivery notice). Not for notices or automatic messages.
+                if (!json.notice && !json.auto)
+                    socket.emit('chat-message', agentName, { message: '[delivery notice]', notice: 'undelivered', start: false, end: false,
+                        reason: `${agentName} was restarting and did not receive it`, original: String(json.message || '').slice(0, 500) });
+                return;
+            }
+            // "(auto)": sent by the harness on the agent's behalf (busy reply, ending the previous conversation), not
+            // written by the model; parse.mjs does not count these as the agent's messages.
+            console.log(`${curAgentName} sending message to ${agentName}${json.auto ? ' (auto)' : ''}: ${json.message}`);
             agent_connections[agentName].socket.emit('chat-message', curAgentName, json);
         });
 

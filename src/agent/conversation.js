@@ -42,6 +42,32 @@ class Conversation {
 }
 
 const WAIT_TIME_START = 30000;
+const WAIT_TIME_MAX = 120000;
+
+// ---- delivery notices (research addition) ----
+// Mindcraft drops agent-to-agent messages silently when a conversation has ended on either side. The sender
+// never finds out, so it believes the other agent got the information. Tell it, with what was lost, and how to
+// reach the other agent again. Logged as "<agent> undelivered message to <other>: <reason>" for the dashboard.
+const NOTICE_GAP_MS = 20000; // at most one prompted notice per partner per 20 s; later ones only go into history
+const lastNotice = {};
+const lastUndelivered = {};
+// true for a few minutes after a message to `name` was not delivered (actions.js: !startConversation is then the way to
+// reach them, so it does not get the "already in conversation, don't use this command" warning)
+export function recentlyUndelivered(name) { return Date.now() - (lastUndelivered[name] || 0) < 5 * 60000; }
+export function notifyUndelivered(to, reason, original = '') {
+    if (!agent) return;
+    const lost = String(original || '').replace(/\s+/g, ' ').trim();
+    lastUndelivered[to] = Date.now();
+    console.log(`${agent.name} undelivered message to ${to}: ${reason}${lost ? ` | ${lost.slice(0, 200)}` : ''}`);
+    // Research fix: this used to say to end the conversation with !endConversation first, which tasks with a starting
+    // conversation block ("command does not exist"). !startConversation alone always restarts the conversation.
+    const note = `Your message to ${to} was NOT delivered: ${reason}. ${to} never received it${lost ? `: "${lost.length > 400 ? lost.slice(0, 400) + '...' : lost}"` : ''}. `
+        + `To reach ${to}, start a new conversation with !startConversation("${to}", "<a short summary of what ${to} missed>").`;
+    const now = Date.now();
+    if (now - (lastNotice[to] || 0) < NOTICE_GAP_MS) { agent.history.add('system', note); return; }
+    lastNotice[to] = now;
+    setTimeout(() => agent.handleMessage('system', note), 0); // outside the caller's stack (may be mid-response)
+}
 class ConversationManager {
     constructor() {
         this.convos = {};
@@ -80,7 +106,10 @@ class ConversationManager {
                 if (wait_time > this.wait_time_limit) {
                     agent.handleMessage('system', `${convo_partner} hasn't responded in ${this.wait_time_limit/1000} seconds, respond with a message to them or your own action.`);
                     wait_time = 0;
-                    this.wait_time_limit*=2;
+                    // Research fix: capped. Doubling without a limit (30 s, 60 s, ... 960 s) left agents idle for up to
+                    // 16 minutes between reminders while self-prompting is paused for the conversation (34-58% of agent
+                    // time in the 6-agent church runs).
+                    this.wait_time_limit = Math.min(this.wait_time_limit * 2, WAIT_TIME_MAX);
                 }
             }
             else if (!this.awaiting_response){
@@ -140,7 +169,7 @@ class ConversationManager {
         this._startMonitor();
     }
 
-    sendToBot(send_to, message, start=false, open_chat=true) {
+    sendToBot(send_to, message, start=false, open_chat=true, auto=false) {
         if (!this.isOtherAgent(send_to)) {
             console.warn(`${agent.name} tried to send bot message to non-bot ${send_to}`);
             return;
@@ -150,8 +179,11 @@ class ConversationManager {
         if (settings.chat_bot_messages && open_chat)
             agent.openChat(`(To ${send_to}) ${message}`);
         
-        if (convo.ignore_until_start)
+        if (convo.ignore_until_start) {
+            if (!start && !message.includes('!endConversation'))
+                notifyUndelivered(send_to, `your conversation with ${send_to} had already ended`, message);
             return;
+        }
         convo.active = true;
         
         const end = message.includes('!endConversation');
@@ -159,6 +191,7 @@ class ConversationManager {
             'message': message,
             start,
             end,
+            ...(auto ? { auto: true } : {}), // written by the harness, not the model (logged as "(auto)")
         };
 
         this.awaiting_response = true;
@@ -166,14 +199,26 @@ class ConversationManager {
     }
 
     async receiveFromBot(sender, received) {
+        if (received.notice === 'undelivered') { // the other agent ignored one of our messages
+            notifyUndelivered(sender, received.reason, received.original);
+            return;
+        }
         const convo = this._getConvo(sender);
 
-        if (convo.ignore_until_start && !received.start)
+        if (convo.ignore_until_start && !received.start) {
+            if (!received.end && String(received.message || '').trim())
+                sendBotChatToServer(sender, { message: '[delivery notice]', notice: 'undelivered', start: false, end: false,
+                    reason: `${agent.name} had already ended the conversation with you and ignores your messages until you start a new one`,
+                    original: String(received.message).slice(0, 500) });
             return;
+        }
 
         // check if any convo is active besides the sender
         if (this.inConversation() && !this.inConversation(sender)) {
-            this.sendToBot(sender, `I'm talking to someone else, try again later. !endConversation("${sender}")`, false, false);
+            // Research fix: sent directly. Through sendToBot() it was dropped without a trace when this agent had earlier
+            // ended its conversation with the sender, so the sender waited for an answer that never came.
+            console.log(`${agent.name} busy: in a conversation with ${this.activeConversation?.name ?? '?'}, turned away a message from ${sender}`);
+            sendBotChatToServer(sender, { message: `I'm talking to someone else, try again later. !endConversation("${sender}")`, start: false, end: true, auto: true });
             this.endConversation(sender);
             return;
         }
@@ -227,7 +272,7 @@ class ConversationManager {
     endConversation(sender) {
         if (this.convos[sender]) {
             this.convos[sender].end();
-            if (this.activeConversation.name === sender) {
+            if (this.activeConversation !== null && this.activeConversation.name === sender) { // null after the convo already ended (mindcraft #858)
                 this._stopMonitor();
                 this.activeConversation = null;
                 if (agent.self_prompter.isPaused() && !this.inConversation()) {
@@ -249,7 +294,7 @@ class ConversationManager {
     forceEndCurrentConversation() {
         if (this.activeConversation) {
             let sender = this.activeConversation.name;
-            this.sendToBot(sender, '!endConversation("' + sender + '")', false, false);
+            this.sendToBot(sender, '!endConversation("' + sender + '")', false, false, true);
             this.endConversation(sender);
         }
     }
@@ -276,13 +321,27 @@ async function _scheduleProcessInMessage(sender, received, convo) {
     let otherAgentBusy = containsCommand(received.message);
 
     const scheduleResponse = (delay) => convo.inMessageTimer = setTimeout(() => _processInMessageQueue(sender), delay);
+    // Research fix: a message that was not answered right away (both agents busy, or this agent busy and deciding not
+    // to respond yet) stayed queued with nothing scheduled, until the sender wrote again; but the sender was waiting for
+    // this answer. It is now answered as soon as this agent is idle.
+    const scheduleWhenIdle = (why) => {
+        console.log(`${agent.name} queued message from ${sender} until idle (${why})`);
+        const timer = setInterval(() => {
+            if (convo.inMessageTimer !== timer) { clearInterval(timer); return; } // superseded, or the conversation ended
+            if (!agent.isIdle()) return;
+            clearInterval(timer);
+            _processInMessageQueue(sender);
+        }, 1000);
+        convo.inMessageTimer = timer;
+    };
 
     if (!agent.isIdle() && otherAgentBusy) {
         // both are busy
         let canTalkOver = talkOverActions.some(a => agent.actions.currentActionLabel.includes(a));
         if (canTalkOver)
             scheduleResponse(fastDelay)
-        // otherwise don't respond
+        else
+            scheduleWhenIdle('both busy');
     }
     else if (otherAgentBusy)
         // other bot is busy but I'm not
@@ -298,6 +357,8 @@ async function _scheduleProcessInMessage(sender, received, convo) {
             console.log(`${agent.name} decided to ${shouldRespond?'respond':'not respond'} to ${sender}`);
             if (shouldRespond)
                 scheduleResponse(fastDelay);
+            else if (convo.in_queue.length && !convo.inMessageTimer)
+                scheduleWhenIdle('busy, decided not to respond yet');
         }
     }
     else {
@@ -308,6 +369,8 @@ async function _scheduleProcessInMessage(sender, received, convo) {
 
 function _processInMessageQueue(name) {
     const convo = convoManager._getConvo(name);
+    // research fix: the conversation can end (and its queue be emptied) while a response is scheduled
+    if (!convo.in_queue.length) { convo.inMessageTimer = null; return; }
     _handleFullInMessage(name, _compileInMessages(convo));
 }
 
@@ -323,7 +386,7 @@ function _compileInMessages(convo) {
 }
 
 function _handleFullInMessage(sender, received) {
-    console.log(`${agent.name} responding to "${received.message}" from ${sender}`);
+    console.log(`${agent.name} responding to ${sender}`); // research log cleanup: the text is logged by its sender
     
     const convo = convoManager._getConvo(sender);
     convo.active = true;

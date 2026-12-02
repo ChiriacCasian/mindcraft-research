@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mindcraft Runs</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1b1f24; --muted: #667085; --line: #e4e7ec; --accent: #3b5bdb;
+  --ok: #2f9e44; --bad: #e03131; --warn: #f08c00; --chip: #eef1f6;
+  --t-llm: #adb5bd; --t-say: #4263eb; --t-msg: #9c36b5; --t-cmd: #2f9e44; --t-fail: #e03131; --t-code: #0c8599;
+  --t-give: #f08c00; --t-lost: #e64980; --t-drop: #d9480f; --t-craft: #e6a700; --t-error: #c92a2a; --t-setup: #868e96; --t-restart: #862e9c; --t-score: #1b1f24;
+  --t-place: #74b816; --t-misplace: #f59f00; --t-unbuild: #c2255c; --t-cleanup: #1098ad; --t-inventory: #868e96;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0f1115; --panel: #171a21; --ink: #e6e8eb; --muted: #98a2b3; --line: #2a2f3a; --accent: #748ffc; --chip: #222733;
+  --t-llm: #5c636e; --t-score: #e6e8eb;
+} }
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+header { padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel); display: flex; gap: 16px; align-items: baseline; position: sticky; top: 0; z-index: 5; }
+header h1 { font-size: 17px; margin: 0; } header .sub { color: var(--muted); font-size: 13px; }
+main { padding: 18px 24px 60px; max-width: 2600px; margin: 0 auto; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+.panel h2 { font-size: 14px; margin: 0 0 10px; display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; } .panel h2 .hint { overflow-wrap: anywhere; }
+.panel h2 .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--panel); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.click:hover td { background: var(--chip); cursor: pointer; }
+.chip { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 8px; font-size: 12px; margin-right: 4px; }
+.ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); } .muted { color: var(--muted); }
+.filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+select, input[type=search] { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.kpi .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; } .kpi .l { color: var(--muted); font-size: 12px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } @media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } }
+.scroll { overflow-x: auto; }
+#tl-wrap { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--line); border-radius: 8px; position: relative; }
+#tl-wrap svg text { fill: var(--ink); font-size: 11px; }
+#tl-wrap .tl-row { display: flex; width: max-content; }
+#tl-wrap .tl-lab { position: sticky; left: 0; z-index: 1; background: var(--panel); border-right: 1px solid var(--line); flex: none; }
+.tl-labs { position: relative; font-size: 11px; }
+.tl-lane { position: absolute; left: 0; right: 0; } .tl-lane.shade { background: color-mix(in srgb, var(--chip) 50%, transparent); }
+.tl-lane .nm { position: absolute; left: 8px; top: 5px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; }
+.tl-lane .md { position: absolute; left: 8px; top: 21px; max-width: 92px; font-size: 10px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-lane .sub { position: absolute; right: 6px; height: 16px; font-size: 9px; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; }
+.tl-lane .i { transform: scale(.78); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.legend label { display: inline-flex; gap: 5px; align-items: center; font-size: 12px; background: var(--chip); padding: 2px 8px; border-radius: 999px; cursor: pointer; }
+.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.has-price { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+#detail, .detail-box { white-space: pre-wrap; font: 12px/1.5 ui-monospace, Menlo, monospace; max-height: 300px; overflow: auto; background: var(--chip); border-radius: 8px; padding: 10px; margin-top: 10px; min-height: 44px; }
+.convo { max-height: 520px; overflow: auto; font-size: 13px; }
+.convo .row { padding: 5px 0; border-bottom: 1px dashed var(--line); display: grid; grid-template-columns: 64px 120px 1fr; gap: 8px; cursor: pointer; }
+.convo .row:hover { background: var(--chip); }
+.tabs { display: flex; gap: 4px; margin-bottom: 10px; } .tabs button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.bar { height: 8px; background: var(--accent); border-radius: 4px; display: inline-block; vertical-align: middle; }
+.matrix td.cell { text-align: center; font-variant-numeric: tabular-nums; }
+.note { color: var(--muted); font-size: 12px; }
+nav.top { display: flex; gap: 4px; margin-left: 8px; } nav.top a { padding: 3px 10px; border-radius: 6px; color: var(--ink); } nav.top a.on { background: var(--accent); color: #fff; text-decoration: none; }
+#nav-badge { color: var(--warn); font-size: 12px; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); } .btn:disabled { opacity: .5; cursor: wait; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; } .btn.sm { padding: 1px 7px; font-size: 12px; } .btn.ghost { border-color: transparent; background: transparent; }
+.launch-grid { display: grid; grid-template-columns: minmax(380px, 9fr) minmax(0, 11fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .launch-grid { grid-template-columns: 1fr; } }
+.l-left { min-width: 0; } .l-left th, .l-left td { padding: 5px 6px; } #l-browser { min-width: 0; } #l-config { min-width: 0; }
+#l-config td { white-space: normal; } #l-config td:first-child { white-space: nowrap; }
+.spec-sum::before { content: '✎ '; color: var(--accent); }
+.spec-sum { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#l-config details textarea { min-width: 0; width: 100%; }
+#l-config th { white-space: normal; } #l-config th .hint { font-weight: 400; color: var(--muted); font-size: 11px; }
+table.models { table-layout: fixed; width: 100%; } table.models td { overflow: hidden; vertical-align: top; } table.models select { width: 100%; }
+table.tasks td.wrap, td.wrap { white-space: normal; word-break: normal; overflow-wrap: break-word; } table.tasks td.wrap:first-child { min-width: 160px; max-width: 320px; }
+tr.sel td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.panel h3 { font-size: 13px; margin: 14px 0 8px; font-weight: 600; } .panel h3 .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 14px; }
+.form-grid > label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+.form-grid > label > span { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; color: var(--ink); }
+.form-grid .span2 { grid-column: 1 / -1; }
+.form-grid > div.fg { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); } .form-grid > div.fg > span { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--ink); }
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; } .pick-grid .span2 { grid-column: 1 / -1; }
+.pick-wrap { border: 1px solid var(--line); border-radius: 8px; padding: 8px; } .pick-lab { margin-bottom: 6px; }
+.cmdpick { display: flex; flex-direction: column; gap: 6px; } .cmdpick.off { opacity: .45; }
+.cmd-chips { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; }
+.cmd-chip { display: inline-flex; align-items: center; gap: 4px; margin: 0; background: color-mix(in srgb, var(--bad) 16%, var(--chip)); cursor: help; font-family: ui-monospace, Menlo, monospace; }
+.cmd-chip .x { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 0 0 2px; font-size: 11px; } .cmd-chip .x:hover { color: var(--bad); }
+.cmdpick select { width: 100%; }
+.form-grid.settings > label.changed { color: var(--accent); font-weight: 600; } .form-grid.settings > label.changed input, .form-grid.settings > label.changed select { border-color: var(--accent); }
+.form-grid.caps { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-top: 8px; }
+input[type=text], input[type=number], textarea { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 13px; }
+textarea { width: 100%; resize: vertical; } input.invalid, textarea.invalid { border-color: var(--bad); }
+.mono { font: 12px/1.45 ui-monospace, Menlo, monospace; }
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.inv { border: 1px solid var(--line); border-radius: 8px; padding: 8px; } .inv-h { margin-bottom: 4px; }
+.inv td { padding: 2px 4px; border: 0; } .inv input.inv-k { width: 100%; min-width: 150px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-left: 8px; }
+.seg button { font: inherit; font-size: 12px; border: 0; background: var(--panel); color: var(--ink); padding: 3px 10px; cursor: pointer; } .seg button.on { background: var(--accent); color: #fff; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px 12px; }
+label.chk { display: inline-flex; gap: 6px; align-items: center; color: var(--ink); font-size: 13px; cursor: pointer; }
+.launch-bar { position: sticky; bottom: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+pre.preview { max-height: 320px; overflow: auto; background: var(--chip); border-radius: 8px; padding: 10px; white-space: pre-wrap; margin: 8px 0 0; }
+.warn-chip { background: color-mix(in srgb, var(--warn) 22%, transparent); }
+.slots { display: inline-flex; gap: 3px; margin-left: auto; } .slot { width: 24px; height: 22px; border-radius: 4px; display: inline-grid; place-items: center; font-size: 11px; background: var(--chip); color: var(--muted); }
+.slot.busy { background: var(--warn); color: #fff; } .slot.ext { background: transparent; border: 1px dashed var(--bad); color: var(--bad); }
+td.actions { white-space: nowrap; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 8px; z-index: 50; font-size: 13px; } .toast.bad { background: var(--bad); color: #fff; }
+details > summary { cursor: pointer; }
+.i { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--muted); color: var(--muted);
+  font: italic 600 10px/1 Georgia, serif; cursor: help; vertical-align: middle; margin: 0 2px; flex: none; user-select: none; text-transform: none; }
+.i:hover, .i:focus { border-color: var(--accent); color: var(--accent); outline: none; }
+#tipbox { position: fixed; display: none; z-index: 100; max-width: 380px; background: var(--ink); color: var(--bg); padding: 9px 12px; border-radius: 8px;
+  font: 12.5px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; white-space: pre-line; box-shadow: 0 6px 24px rgba(0,0,0,.3); pointer-events: none; }
+th { cursor: default; } th.sortable { cursor: pointer; } th.smart { vertical-align: top; }
+.th-lab { display: flex; align-items: center; gap: 3px; white-space: nowrap; } th.num .th-lab { justify-content: flex-end; }
+th.sorted .th-lab, th.filtered .th-lab { color: var(--accent); } .sort-ind { font-size: 10px; }
+.th-f { margin-top: 4px; } .th-f input, .th-f select { width: 100%; min-width: 44px; font-size: 11px; padding: 2px 5px; border-radius: 4px; font-weight: 400; user-select: text; }
+th.filtered .th-f input, th.filtered .th-f select { border-color: var(--accent); }
+caption.tbl-cap { caption-side: top; text-align: right; font-size: 12px; padding: 0 0 6px; white-space: nowrap; }
+.scroll.tall { max-height: 78vh; overflow: auto; }
+table.matrix th.mhead { text-align: center; } table.matrix th.mhead .th-lab { justify-content: center; }
+td.mcell { text-align: center; white-space: nowrap; line-height: 1.35; padding: 6px 10px; }
+td.mcell a { display: inline-block; padding: 0 5px; border-radius: 4px; } td.mcell a:hover { background: var(--chip); text-decoration: none; }
+.mmeta { font-size: 11px; color: var(--muted); }
+td.evtext { white-space: normal; min-width: 320px; }
+td.topcmds { white-space: normal; min-width: 240px; line-height: 1.9; }
+td.task-cell { min-width: 200px; max-width: 340px; word-break: normal; }
+
+/* AI judges */
+.judges-grid { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .judges-grid { grid-template-columns: 1fr; } }
+.j-item { padding: 8px 10px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; margin-bottom: 4px; }
+.j-item:hover { border-color: var(--line); } .j-item.on { border-color: var(--accent); background: var(--chip); }
+table.j-src { width: 100%; table-layout: fixed; } table.j-src td { vertical-align: middle; white-space: normal; } table.j-src tr.off td { opacity: .55; }
+table.j-src label { font-size: 12px; margin: 2px 10px 2px 0; display: inline-flex; align-items: center; gap: 4px; } table.j-src input[type=number] { max-width: 100%; }
+.agent-pick { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.agent-pick .ab { font: inherit; font-size: 11px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 0 7px; cursor: pointer; }
+.agent-pick .ab.on { background: var(--accent); border-color: var(--accent); color: #fff; } .agent-pick .ab:disabled { cursor: default; }
+pre.j-ctx { max-height: 420px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 11px/1.4 ui-monospace, Menlo, monospace; background: var(--bg); padding: 8px; border-radius: 6px; }
+table.j-sec { font-size: 12px; } table.j-sec td, table.j-sec th { padding: 2px 10px 2px 0; }
+.jr { border-top: 1px solid var(--line); padding: 10px 0; } .jr:first-of-type { border-top: 0; }
+.jr-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.jr-score { font-size: 20px; font-weight: 700; } .jr-score small { font-size: 11px; font-weight: 400; color: var(--muted); }
+.jr-label { font-weight: 600; } .jr-sum { margin: 6px 0 4px; }
+.jr-reason { font-size: 13px; line-height: 1.5; margin: 6px 0; }
+table.jr-ev { font-size: 12px; margin: 6px 0; } table.jr-ev td { padding: 2px 8px 2px 0; vertical-align: top; }
+td.jcell { white-space: normal; } .chip.jchip { font-size: 11px; margin: 1px 2px 1px 0; } .chip.jchip.stale { opacity: .55; }
+.chip.warn { color: var(--warn, #b26b00); } .chip.bad { color: var(--bad); }
+
+/* batches */
+.bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.bcard { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); min-width: 0; }
+.bcard:hover, .bcard-wrap:hover .bcard { border-color: var(--accent); text-decoration: none; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.bcard-wrap { position: relative; display: flex; min-width: 0; } .bcard-wrap > .bcard { flex: 1; } .bcard-wrap.deletable .bc-top { padding-right: 28px; }
+.bc-del { position: absolute; top: 9px; right: 9px; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); cursor: pointer; opacity: 0; transition: opacity .12s; }
+.bcard-wrap:hover .bc-del, .bc-del:focus-visible { opacity: 1; } .bc-del:hover:not(:disabled) { color: #fff; background: var(--bad); border-color: var(--bad); }
+.bc-del:disabled { cursor: not-allowed; } .bcard-wrap:hover .bc-del:disabled { opacity: .4; }
+@media (hover: none) { .bc-del:not(:disabled) { opacity: 1; } }
+#bdel { padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); width: min(440px, calc(100vw - 32px)); box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+#bdel::backdrop { background: rgba(0,0,0,.35); }
+#bdel form { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; }
+#bdel h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+#bdel .choice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 12px; text-align: left; }
+#bdel .choice span { font-size: 12px; opacity: .85; } .bdel-row { display: flex; justify-content: flex-end; }
+.bcard.all, .bcard.unbatched { border-style: dashed; } .bcard.excluded { opacity: .8; }
+.bc-top { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .bc-name { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; margin-right: auto; }
+.bc-date { color: var(--muted); font-size: 12px; }
+.bc-cost { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; } .bc-cost .note { font-weight: 400; }
+.bc-stats { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; } .bc-models { display: flex; flex-wrap: wrap; gap: 3px 0; }
+.bcard-empty { grid-column: 1 / -1; padding: 8px 0; }
+#excl-box > summary { list-style-position: inside; }
+.selbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-height: 30px; margin-bottom: 8px; padding: 4px 8px; border-radius: 8px; background: var(--chip); }
+td.selc, th.selc { width: 28px; padding-left: 6px; padding-right: 2px; cursor: pointer; } td.selc input, th.selc input { cursor: pointer; }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); } .btn.danger:hover { background: var(--bad); border-color: var(--bad); color: #fff; }
+select.sm { font-size: 12px; padding: 2px 6px; }
+#run-manage { display: inline-flex; gap: 6px; align-items: center; }
+
+/* live view */
+#live-host { padding: 18px 24px 0; max-width: 2600px; margin: 0 auto; } #live-host[hidden] { display: none; }
+#live-host .panel.live { margin-bottom: 0; }
+.live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e5484d; margin-right: 2px; animation: livepulse 1.6s infinite; }
+@keyframes livepulse { 50% { opacity: .3; } }
+.live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+.live-cell { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; }
+.live-lab { display: flex; gap: 6px; align-items: center; padding: 4px 8px; background: var(--panel); }
+.live-cell iframe { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; background: #000; }
+</style>
+</head>
+<body>
+<header><h1><a href="#/" style="color:inherit">Mindcraft Runs</a></h1><nav class="top"><a href="#/" id="nav-runs">Batches</a><a href="#/launch" id="nav-launch">Launch</a><a href="#/judges" id="nav-judges">Judges</a></nav><span id="nav-badge"></span><span class="sub" id="crumb"></span></header>
+<div id="live-host" hidden></div>
+<main id="app">Loading…</main>
+<script src="tips.js"></script>
+<script src="table.js"></script>
+<script src="launch.js"></script>
+<script src="judges.js"></script>
+<script src="batches.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmtDur = s => s == null ? '–' : s >= 60 ? `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, '0')}s` : `${Math.round(s)}s`;
+const fmtCost = c => c == null ? '–' : c < 0.01 ? `$${c.toFixed(4)}` : `$${c.toFixed(2)}`;
+const fmtK = n => n == null ? '–' : n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
+const fmtTime = iso => iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
+const shortModel = m => String(m).replace(/^claude-/, '').replace(/-non-reasoning$/, '');
+const uniq = a => [...new Set(a)];
+// One chip per distinct model with ×count (agents on it), so 3-agent runs stay narrow.
+const modelChips = ms => { const c = {}; for (const m of ms || []) c[m] = (c[m] || 0) + 1; return Object.entries(c).map(([m, n]) => `<span class="chip">${esc(shortModel(m))}${n > 1 ? ` <span class="muted">×${n}</span>` : ''}</span>`).join(''); };
+const shortOutcome = o => { o = String(o ?? ''); return /timeout/i.test(o) ? 'timeout' : /unsuccess/i.test(o) ? 'failed' : /success/i.test(o) ? 'success' : o.length > 22 ? o.slice(0, 20) + '…' : o; };
+const fmtScore = r => r.score == null ? '–' : (r.task_type === 'construction' ? `${r.success ? 'pass' : 'fail'} · ${(+r.score).toFixed(1)}%` : (r.score >= 1 ? 'pass' : 'fail'));
+function outcomeCls(r) { const o = String(r.outcome || ''); return r.status === 'running' ? 'warn' : /success/i.test(o) ? 'ok' : /timeout|unsuccess|No other|unknown/i.test(o) ? 'bad' : ''; }
+const TYPES = { say: 'model reply', msg: 'message to agent', lost: 'message lost', cmd: 'command ok', fail: 'command failed', code: 'code run', give: 'item given', drop: 'item dropped', craft: 'crafted', llm: 'LLM call', error: 'error', setup: 'setup', score: 'score',
+  place: 'block placed', misplace: 'wrong block placed', unbuild: 'correct block removed', cleanup: 'wrong block removed', inventory: 'inventory change',
+  restart: 'agent restarted' };
+const BLOCK_KIND = { placed_ok: 'place', placed_wrong: 'misplace', removed_correct: 'unbuild', removed_wrong: 'cleanup' };
+// Blocks each agent placed/removed inside the blueprint and its latest inventory (research_log.js records; runs since 2026-11-30)
+function blocksPanel(run, agents, P) {
+  const hasBlocks = agents.some(a => P[a]?.block_log), hasInv = agents.some(a => P[a]?.inventory);
+  if (!hasBlocks && !hasInv) return '';
+  const useful = a => (P[a]?.placed_ok || 0) - (P[a]?.removed_correct || 0);
+  const totalUseful = agents.reduce((s, a) => s + Math.max(0, useful(a)), 0);
+  const inv = o => o ? Object.entries(o).sort((x, y) => y[1] - x[1]).map(([k, n]) => `<span class="chip">${esc(k)} ${n}</span>`).join('') || '<span class="muted">empty</span>' : '–';
+  return `<div class="panel"><h2>${hasBlocks ? 'Blocks &amp; inventories' : 'Inventories'} ${tip('run.blocks')}</h2><div class="scroll"><table>
+    <tr><th>agent</th>${hasBlocks ? '<th class="num">placed correct</th><th class="num">placed wrong</th><th class="num">removed correct</th><th class="num">removed wrong</th><th class="num">net useful</th><th class="num">share</th>' : ''}<th>inventory now</th></tr>
+    ${agents.map(a => { const p = P[a] || {}; return `<tr><td><b>${esc(a)}</b></td>${hasBlocks ? `<td class="num">${p.placed_ok ?? 0}</td><td class="num ${p.placed_wrong ? 'bad' : ''}">${p.placed_wrong ?? 0}</td>
+      <td class="num ${p.removed_correct ? 'bad' : ''}">${p.removed_correct ?? 0}</td><td class="num">${p.removed_wrong ?? 0}</td><td class="num"><b>${useful(a)}</b></td>
+      <td class="num">${totalUseful ? Math.round(100 * Math.max(0, useful(a)) / totalUseful) + '%' : '–'}</td>` : ''}<td class="topcmds">${inv(p.inventory)}</td></tr>`; }).join('')}
+  </table></div></div>`;
+}
+const typeKey = e => e.type === 'cmd' && e.ok === false ? 'fail' : e.type === 'block' ? BLOCK_KIND[e.kind] || 'place' : e.type;
+const color = k => `var(--t-${k})`;
+
+let refreshTimer = null;
+window.addEventListener('hashchange', route);
+route();
+function route() {
+  clearInterval(refreshTimer);
+  if (!location.hash.startsWith('#/run/')) clearLive();
+  const h = location.hash.slice(1) || '/';
+  $('#nav-runs').classList.toggle('on', !h.startsWith('/launch') && !h.startsWith('/judges')); $('#nav-launch').classList.toggle('on', h.startsWith('/launch')); $('#nav-judges').classList.toggle('on', h.startsWith('/judges'));
+  if (h.startsWith('/launch')) renderLaunch(new URLSearchParams(h.split('?')[1] || ''));
+  else if (h.startsWith('/judges')) renderJudges();
+  else if (h.startsWith('/run/')) renderRun(decodeURIComponent(h.slice(5)));
+  else if (h.startsWith('/batch/')) renderBatch(decodeURIComponent(h.slice(7)));
+  else renderBatches();
+}
+
+// ================= BATCH: task × model table + runs of one batch folder ("*" = all runs) =================
+let homeState = { bid: null, task: '', model: '', label: '', q: '', showExcluded: false };
+const pct = r => r.score == null ? null : r.task_type === 'construction' ? +r.score : (r.score >= 1 ? 100 : 0);
+const isExcluded = r => /(^|\/)_/.test(String(r.id));
+const wrapTask = t => esc(t).replace(/_/g, '_<wbr>');
+async function renderBatch(bid) {
+  clearInterval(refreshTimer);
+  const [runs, batches] = await Promise.all([fetch('/api/runs').then(r => r.json()), bapi('/').catch(() => [])]);
+  const bname = id => batches.find(x => x.id === id)?.name || id;
+  const inBatch = r => bid === '*' ? (homeState.showExcluded || !isExcluded(r)) : r.batch_id === bid;
+  // model prices ($ per 1M tokens) for the grid's column headers
+  const allModels = uniq(runs.flatMap(r => r.models || []));
+  const prices = await fetch('/api/prices?m=' + encodeURIComponent(allModels.join(','))).then(r => r.json()).catch(() => ({}));
+  if (decodeURIComponent(location.hash.slice(8)) !== bid) return; // navigated away while loading
+  if (homeState.bid !== bid) homeState = { bid, task: '', model: '', label: '', q: '', showExcluded: false };
+  const b = batches.find(x => x.id === bid);
+  if (!b) { $('#crumb').innerHTML = '<a href="#/">batches</a>'; $('#app').innerHTML = `<div class="panel">No batch “${esc(bid)}” (renamed or removed?). <a href="#/">Back to batches</a></div>`; return; }
+  $('#crumb').innerHTML = `<a href="#/">batches</a> / ${esc(b.name)}`;
+  const comboPrice = c => {
+    const ms = allModels.filter(m => c.split(' + ').includes(shortModel(m)));
+    return ms.map(m => { const p = prices[m]; return `${m}: ${p ? `$${p.input} input / $${p.output} output per 1M tokens` : 'price unknown'}`; }).join('\n');
+  };
+  const draw = () => {
+    const f = homeState;
+    const pool = runs.filter(r => !r.error && inBatch(r));
+    let rows = pool.filter(r => (!f.task || r.task === f.task) && (!f.model || (r.models || []).includes(f.model)) && (!f.label || String(r.batch || '').startsWith(f.label)) &&
+      (!f.q || JSON.stringify([r.id, r.task, r.models, r.batch, r.outcome]).toLowerCase().includes(f.q.toLowerCase())));
+    const opt = (vals, cur) => `<option value="">all</option>` + vals.map(v => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
+    const labels = uniq(pool.map(r => String(r.batch || '').split('/')[0]).filter(Boolean));
+    const th = (k, l, num, tk) => `<th class="${num ? 'num' : ''}">${l}${tk ? ' ' + tip(tk) : ''}</th>`;
+
+    // batch numbers (all runs of the batch, not just the filtered rows)
+    const runCost = pool.reduce((s, r) => s + (r.totals?.cost || 0), 0), judgeCost = pool.reduce((s, r) => s + (r.judges || []).reduce((a, j) => a + (j.cost || 0), 0), 0);
+    const running = pool.filter(r => r.status === 'running').length;
+    const kpis = kpi(costTxt(runCost + judgeCost), 'total cost ' + tip('b.cost')) + kpi(costTxt(runCost), 'agents (model calls)') + kpi(costTxt(judgeCost), 'AI judges') +
+      kpi(pool.length + (running ? ` <span class="warn" style="font-size:13px">${running} running</span>` : ''), 'runs') +
+      kpi(`${pool.filter(r => r.success).length}`, 'passed', pool.some(r => r.success) ? 'ok' : '') + kpi(uniq(pool.map(r => r.task)).length, 'tasks') + kpi(uniq(pool.flatMap(r => r.models || [])).length, 'models');
+
+    // comparison matrix: task x model (multi-model runs keyed by model combo)
+    const comboOf = r => uniq(r.models || []).map(shortModel).join(' + ');
+    const tasks = uniq(rows.map(r => r.task)).sort();
+    const combos = uniq(rows.map(comboOf)).sort();
+    // Cell = best score (link to that run; ties -> the one that got there first) + fastest time
+    // (fastest successful run; for construction without a full build: when the best run peaked) + pass count.
+    // task -> launcher with that task selected; its file comes from the most recent run (the original file if it was edited)
+    const launchLink = t => {
+      const r = rows.filter(x => x.task === t && (x.config?.task_source || x.config?.task_path)).sort((a, b) => String(b.started || '').localeCompare(String(a.started || '')))[0];
+      return r ? `#/launch?file=${encodeURIComponent(r.config.task_source || r.config.task_path)}&task=${encodeURIComponent(t)}` : null;
+    };
+    const cell = (t, c) => {
+      const rs = rows.filter(r => r.task === t && comboOf(r) === c);
+      if (!rs.length) return '<td class="mcell muted" data-v="">·</td>';
+      const cons = rs[0].task_type === 'construction';
+      const scored = rs.filter(r => r.score != null);
+      const best = scored.slice().sort((a, b) => pct(b) - pct(a) || (a.peak_s ?? 1e12) - (b.peak_s ?? 1e12))[0];
+      const fast = rs.filter(r => r.success && r.peak_s != null).sort((a, b) => a.peak_s - b.peak_s)[0];
+      const link = (r, html, cls, title) => `<a href="#/run/${encodeURIComponent(r.id)}" class="${cls}" title="${esc(title)}">${html}</a>`;
+      const bestTxt = !best ? '–' : cons ? `${best.success ? 'pass' : 'fail'} · ${(+best.score).toFixed(1)}%` : best.score >= 1 ? 'pass' : 'fail';
+      const l1 = best ? link(best, `<b>${bestTxt}</b>`, best.success ? 'ok' : cons ? '' : 'bad', `best run · ${fmtTime(best.started)} · ${best.outcome}\n${best.id}`) : '<span class="muted">no score</span>';
+      const l2 = fast ? link(fast, `⏱ ${fmtDur(fast.peak_s)}`, 'ok', `fastest successful run · ${fmtTime(fast.started)}\n${fast.id}`)
+        : cons && best?.peak_s != null ? link(best, `⏱ peak @ ${fmtDur(best.peak_s)}`, 'muted', `no run completed the build; the best run reached ${bestTxt} after ${fmtDur(best.peak_s)}\n${best.id}`)
+        : cons ? '<span class="muted" title="no timestamped score history for this run">⏱ –</span>' : '<span class="muted">⏱ no pass</span>';
+      const avg = scored.length ? scored.reduce((s, r) => s + pct(r), 0) / scored.length : null;
+      const passTxt = `${rs.filter(r => r.success).length} of ${rs.length} run${rs.length > 1 ? 's' : ''} passed`;
+      const meta = cons ? `${passTxt} · avg ${avg == null ? '–' : avg.toFixed(0) + '%'}` : passTxt;
+      return `<td class="mcell" data-v="${best ? pct(best) : ''}"><div>${l1}</div><div>${l2}</div><div class="mmeta">${meta}</div></td>`;
+    };
+    const all = bid === '*';
+    $('#app').innerHTML = `
+      ${batchHeader(b, kpis)}
+      ${pool.length ? `<div class="panel"><h2>Task × model ${tip('home.matrix')} <span class="hint">best score and fastest time per task and model · click either to open that run</span></h2>
+        <div class="scroll"><table class="matrix" id="t-matrix"><tr><th>task</th>${combos.map(c => `<th class="mhead"><span class="has-price hover-tip" tabindex="0" data-tip="${esc(comboPrice(c))}">${esc(c)}</span></th>`).join('')}</tr>
+        ${tasks.map(t => `<tr><td>${launchLink(t) ? `<a href="${launchLink(t)}" title="open this task in the launcher">${wrapTask(t)}</a>` : wrapTask(t)}</td>${combos.map(c => cell(t, c)).join('')}</tr>`).join('')}</table></div></div>`
+      : `<div class="panel note">This batch has no runs yet. Open <a href="${batchHref('runs')}">Unbatched runs</a> or <a href="${batchHref('*')}">All runs</a>, tick runs and move them here.</div>`}
+      <div class="panel"><h2>Runs ${tip('home.runs')} <span class="hint">${rows.length} of ${pool.length} · click a row to analyze</span></h2>
+        <div class="filters">
+          <label>task <select id="f-task">${opt(uniq(pool.map(r => r.task)).sort(), f.task)}</select></label>
+          <label>model <select id="f-model">${opt(uniq(pool.flatMap(r => r.models || [])).sort(), f.model)}</select></label>
+          ${labels.length > 1 || f.label ? `<label>launch label ${tip('home.batch')} <select id="f-label">${opt(labels.sort().reverse(), f.label)}</select></label>` : ''}
+          <input type="search" id="f-q" placeholder="search…" value="${esc(f.q)}">
+          ${all ? `<label class="chk"><input type="checkbox" id="f-excl" ${f.showExcluded ? 'checked' : ''}> include excluded runs (${runs.filter(isExcluded).length})</label>${tip('home.excluded')}` : ''}
+        </div>
+        <div class="selbar" id="selbar"></div>
+        <div class="scroll tall"><table id="t-runs" data-tbl="runs:${esc(bid)}">
+          <tr>${selHead()}${th('started', 'started')}${all ? '<th>batch</th>' : ''}${th('task', 'task')}<th>models</th>${th('agents', 'agents', 1)}<th>outcome ${tip('home.outcome')}</th>${th('score', 'score', 1, 'home.score')}<th class="num">judges ${tip('home.judges')}</th>${th('duration', 'duration', 1)}${th('calls', 'turns', 1, 'home.calls')}<th class="num">tokens in/out ${tip('home.tokens')}</th>${th('msgs', 'agent msgs', 1, 'home.msgs')}<th class="num">cmds (fail) ${tip('home.cmds')}</th>${th('cost', 'cost', 1, 'home.cost')}</tr>
+          ${rows.map(r => `<tr class="click" data-id="${esc(r.id)}">${selCell(r)}
+            <td data-v="${esc(r.started || '')}">${fmtTime(r.started)}</td>${all ? `<td><a href="${batchHref(r.batch_id)}">${esc(bname(r.batch_id))}</a></td>` : ''}<td class="wrap task-cell">${wrapTask(r.task)}</td>
+            <td>${modelChips(r.models)}</td>
+            <td class="num">${r.agents?.length ?? '–'}</td>
+            <td class="${outcomeCls(r)}" title="${esc(r.outcome)}">${esc(r.status === 'running' ? 'running…' : shortOutcome(r.outcome))}</td>
+            <td class="num" data-v="${pct(r) ?? ''}">${fmtScore(r)}</td><td class="jcell" data-v="${(() => { const s = (r.judges || []).filter(x => x.ok && x.score != null); return s.length ? (s.reduce((a, x) => a + x.score, 0) / s.length).toFixed(2) : ''; })()}">${judgeChips(r)}</td><td class="num" data-v="${r.duration_s ?? ''}">${fmtDur(r.duration_s)}</td>
+            <td class="num">${r.totals?.llm_calls ?? '–'}</td><td class="num" data-v="${r.totals?.input_tokens ?? ''}">${fmtK(r.totals?.input_tokens)} / ${fmtK(r.totals?.output_tokens)}</td>
+            <td class="num">${r.totals?.msgs_sent ?? '–'}</td><td class="num">${r.totals ? `${r.totals.cmds} (${r.totals.cmd_fails})` : '–'}</td>
+            <td class="num" data-v="${r.totals?.cost ?? ''}">${fmtCost(r.totals?.cost)}</td></tr>`).join('') || `<tr><td colspan="${all ? 15 : 14}" class="muted">no runs</td></tr>`}
+        </table></div>
+        <p class="note">Legacy runs (before log timestamps) only have LLM calls and in-game chat on their timeline. "cmds (fail)" uses a keyword heuristic on command output.</p>
+      </div>`;
+    bindBatchHeader(b);
+    for (const [id, k] of [['#f-task', 'task'], ['#f-model', 'model'], ['#f-label', 'label']]) $(id) && ($(id).onchange = e => { homeState[k] = e.target.value; draw(); });
+    $('#f-excl') && ($('#f-excl').onchange = e => { homeState.showExcluded = e.target.checked; draw(); });
+    $('#f-q').oninput = e => { homeState.q = e.target.value; draw(); $('#f-q').focus(); const i = $('#f-q'); i.setSelectionRange(i.value.length, i.value.length); };
+    if (TBL['runs:' + bid]) TBL['runs:' + bid].onApply = null; // the previous render's hook points at its removed table and bar
+    smartTable($('#t-matrix'), 'matrix:' + bid); smartTable($('#t-runs'), 'runs:' + bid);
+    document.querySelectorAll('#t-runs tr.click').forEach(tr => tr.onclick = e => { if (e.target.closest('td.selc, a')) return; location.hash = '#/run/' + encodeURIComponent(tr.dataset.id); });
+    bindRunSelection($('#t-runs'), $('#selbar'), pool, batches, bid, () => renderBatch(bid));
+  };
+  draw();
+  clearInterval(refreshTimer);
+  if (runs.some(r => r.status === 'running' && inBatch(r))) refreshTimer = setInterval(async () => {
+    if (document.activeElement?.closest?.('.th-f, .filters, .selbar')) return;
+    const fresh = await (await fetch('/api/runs')).json(); runs.splice(0, runs.length, ...fresh); draw();
+  }, 15000);
+}
+
+// ================= RUN =================
+let tlState = { pps: 6, hidden: new Set(['llm', 'say', 'place', 'inventory']), tab: 'timeline', overlay: true, win: 30 };
+// ---- live view of a running run: mindcraft's per-agent first-person viewers (prismarine-viewer) ----
+// Lives outside #app so the 15 s refresh of the run page doesn't reload the 3D views.
+// Ports (run_task.sh): viewers at viewer_port_base + agent number, base = 3000 (slot 0) or 3000 + 10 * slot;
+// mindcraft's own agent page (MindServer) at 8080 + slot.
+const liveState = { hidden: false };
+function clearLive() { const h = $('#live-host'); if (h && !h.hidden) { h.innerHTML = ''; h.hidden = true; delete h.dataset.run; } }
+function ensureLive(run) {
+  const h = $('#live-host'); if (!h || h.dataset.run === run.id) return;
+  const slot = run.config?.slot;
+  if (slot == null) return clearLive();
+  const base = slot > 0 ? 3000 + 10 * slot : 3000;
+  const names = (run.config?.agents || []).map(a => a.name);
+  const agents = names.length ? names : run.agents;
+  const host = location.hostname || 'localhost';
+  h.dataset.run = run.id; h.hidden = false;
+  h.innerHTML = `<div class="panel live"><h2><span class="live-dot"></span> Live view ${tip('run.live')} <span class="hint">slot ${slot} · first-person view of each agent</span><span style="flex:1"></span>
+      <a class="btn sm" href="http://${host}:${8080 + slot}" target="_blank" rel="noopener" title="mindcraft's own agent dashboard for this slot">mindcraft agents page ↗</a>
+      <button class="btn sm" id="live-reload" title="reconnect the viewers (e.g. after an agent restarted)">⟳ reload viewers</button>
+      <button class="btn sm" id="live-toggle">${liveState.hidden ? 'show' : 'hide'}</button></h2>
+    <div class="live-grid" ${liveState.hidden ? 'hidden' : ''}>${agents.map((a, i) => `<div class="live-cell">
+        <div class="live-lab"><b>${esc(a)}</b> <span class="note">${esc(shortModel(run.per_agent?.[a]?.model || ''))}</span><span style="flex:1"></span>
+          <a class="note" href="http://${host}:${base + i}" target="_blank" rel="noopener">full size ↗</a></div>
+        <iframe src="http://${host}:${base + i}" loading="lazy" title="${esc(a)} view"></iframe></div>`).join('')}</div>
+    <p class="note" style="margin:6px 0 0">A viewer starts when its agent spawns; if one stays blank, use ⟳ reload viewers.</p></div>`;
+  $('#live-toggle').onclick = () => { liveState.hidden = !liveState.hidden; h.querySelector('.live-grid').hidden = liveState.hidden; $('#live-toggle').textContent = liveState.hidden ? 'show' : 'hide'; };
+  $('#live-reload').onclick = () => h.querySelectorAll('iframe').forEach(f => { const u = f.src; f.src = 'about:blank'; setTimeout(() => { f.src = u; }, 50); });
+}
+
+async function renderRun(id) {
+  const res = await fetch('/api/run?id=' + encodeURIComponent(id));
+  if (!res.ok) { $('#app').innerHTML = `<div class="panel">Run not found: ${esc(id)}</div>`; return; }
+  const run = await res.json();
+  if (run.status === 'running') ensureLive(run); else clearLive();
+  if (run.id !== id) history.replaceState(null, '', '#/run/' + encodeURIComponent(run.id)); // the run was moved since this link was made
+  $('#crumb').innerHTML = `<a href="#/">batches</a> / <a href="${batchHref(run.batch_id)}">${esc(run.batch_name)}</a> / ${esc(run.task)} · ${esc(run.id.split('/').pop())}`;
+  const T = run.totals, P = run.per_agent, agents = run.agents;
+  const evs = run.events;
+  const failPct = T.cmds ? Math.round(100 * T.cmd_fails / T.cmds) : 0;
+  const cfg = run.config || {};
+  $('#app').innerHTML = `
+    <div class="panel"><h2>${esc(run.task)} <span class="hint">${esc(run.id)}</span><span style="flex:1"></span><span id="run-manage"></span>${run.status !== 'running' ? tip('run.manage') : ''}${cfg.task_path ? `<a class="btn sm" href="#/launch?clone=${encodeURIComponent(run.id)}">re-run / edit in launcher</a> ${tip('run.rerun')}` : ''}</h2>
+      <div>${agents.map(a => `<span class="chip"><b>${esc(a)}</b> ${esc(P[a]?.model)}</span>`).join('')}
+      ${run.batch ? `<span class="chip">batch ${esc(run.batch)}</span>` : ''} ${cfg.git ? `<span class="chip">git ${esc(cfg.git)}</span>` : ''}
+      ${cfg.task_def?.timeout ? `<span class="chip">timeout ${cfg.task_def.timeout}s</span>` : ''} <span class="chip">started ${fmtTime(run.started)}</span>
+      ${run.timestamped ? '' : '<span class="chip warn">legacy run: partial timeline</span>'}</div>
+      ${cfg.task_def ? `<details style="margin-top:8px"><summary class="muted">task definition & run args ${tip('run.args')}</summary><pre id="run-args" class="detail-box" style="max-height:260px">${esc(JSON.stringify({ models_arg: cfg.models_arg, slot: cfg.slot, task_path: cfg.task_path, task_source: cfg.task_source, insecure_coding: cfg.insecure_coding, blocked_actions: cfg.blocked_actions_env, extra_settings: cfg.extra_settings, agents: cfg.agents, task: cfg.task_def }, null, 2))}</pre></details>` : ''}
+    </div>
+    <div class="kpis">
+      ${kpi(esc(run.status === 'running' ? 'running…' : run.outcome), 'outcome ' + tip('run.outcome'), outcomeCls(run))}
+      ${kpi(fmtScore(run), 'score ' + tip('run.score'))}${kpi(fmtDur(run.duration_s), 'duration ' + tip('run.duration'))}${kpi(fmtCost(T.cost), 'cost ' + tip('run.cost'))}
+      ${kpi(T.llm_calls, 'turns (LLM calls) ' + tip('run.calls'))}${kpi(fmtK(T.input_tokens) + ' / ' + fmtK(T.output_tokens), 'tokens in / out ' + tip('run.tokens'))}
+      ${kpi(T.msgs_sent, 'agent→agent messages ' + tip('run.msgs'))}${kpi(`${T.cmds} <span class="${failPct > 30 ? 'bad' : 'muted'}" style="font-size:13px">${failPct}% fail</span>`, 'commands ' + tip('run.cmds'))}
+      ${kpi(T.code_runs, 'code runs ' + tip('run.code'))}${kpi(T.gives, 'items handed over ' + tip('run.gives'))}
+    </div>
+    ${judgesPlaceholder(run.id)}
+    <div class="grid2">
+      <div class="panel"><h2>Score over time ${tip('run.scorechart')}</h2><div id="score-chart"></div></div>
+      <div class="panel"><h2>Communication ${tip('run.comm')} <span class="hint">messages sent row → column</span></h2>${commMatrix(run)}</div>
+    </div>
+    <div class="panel"><h2>Agents ${tip('run.agents')}</h2><div class="scroll"><table id="t-agents">
+      <tr><th>agent</th><th>model</th><th class="num">turns</th><th class="num">avg latency</th><th class="num">in tokens</th><th class="num">out tokens</th><th class="num">max context</th><th class="num">cost</th><th class="num">msgs sent</th><th class="num">msgs recv</th><th class="num">lost ${tip('run.lost')}</th><th class="num">cmds</th><th class="num">failed</th><th class="num">code</th><th class="num">gives</th><th class="num">errors</th><th>top commands</th></tr>
+      ${agents.map(a => { const p = P[a] || {}; const top = Object.entries(p.cmd_counts || {}).sort((x, y) => y[1] - x[1]).slice(0, 5); return `<tr>
+        <td><b>${esc(a)}</b></td><td>${esc(p.model)}</td><td class="num">${p.llm_calls}${p.llm_errors ? ` <span class="bad">(+${p.llm_errors} err)</span>` : ''}</td>
+        <td class="num">${p.avg_latency_s == null ? '–' : p.avg_latency_s.toFixed(1) + 's'}</td><td class="num">${fmtK(p.input_tokens)}</td><td class="num">${fmtK(p.output_tokens)}${p.reasoning_tokens ? ` <span class="muted">(${fmtK(p.reasoning_tokens)} rsn)</span>` : ''}</td>
+        <td class="num">${fmtK(p.max_context)}</td><td class="num">${fmtCost(p.cost)}</td><td class="num">${p.msgs_sent}</td><td class="num">${p.msgs_received}</td><td class="num ${p.msgs_lost ? 'bad' : ''}">${p.msgs_lost ?? '–'}</td>
+        <td class="num">${p.cmds}</td><td class="num ${p.cmd_fails ? 'bad' : ''}">${p.cmd_fails}</td><td class="num">${p.code_runs}</td><td class="num">${p.gives}</td><td class="num">${p.errors}</td>
+        <td class="topcmds">${top.map(([c, n]) => `<span class="chip">${esc(c)} ${n}</span>`).join('')}</td></tr>`; }).join('')}
+    </table></div></div>
+    ${blocksPanel(run, agents, P)}
+    <div class="panel">
+      <div class="tabs"><button data-tab="timeline">Timeline</button><button data-tab="convo">Conversation</button><button data-tab="events">All events</button> ${tip('run.tabs')}</div>
+      <div id="tab-body"></div>
+      <div id="detail" class="muted">Click an event to see its full text.</div>
+    </div>`;
+  drawScore(run);
+  drawRunJudges(run.id);
+  runManage(run);
+  smartTable($('#t-agents'), 'agents');
+  const setTab = t => { tlState.tab = t; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); drawTab(run); };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+  setTab(tlState.tab);
+  // refresh while running; keep the page and timeline scroll positions across the redraw
+  clearInterval(refreshTimer); // each refresh re-enters renderRun: never leave the previous timer running
+  if (run.status === 'running') refreshTimer = setInterval(() => { const sx = $('#tl-wrap')?.scrollLeft, sy = window.scrollY; renderRun(id).then(() => { window.scrollTo(0, sy); if (sx != null && $('#tl-wrap')) $('#tl-wrap').scrollLeft = sx; }); }, 15000);
+}
+const kpi = (v, l, cls = '') => `<div class="kpi"><div class="v ${cls}">${v}</div><div class="l">${l}</div></div>`;
+
+function commMatrix(run) {
+  const a = run.agents; if (a.length < 2) return '<p class="muted">single agent</p>';
+  const max = Math.max(1, ...Object.values(run.pair));
+  return `<table class="matrix"><tr><th></th>${a.map(x => `<th class="num">${esc(x)}</th>`).join('')}</tr>${a.map(f => `<tr><th>${esc(f)}</th>${a.map(t => {
+    const n = run.pair[`${f}→${t}`] || 0; return `<td class="cell" style="background:color-mix(in srgb, var(--t-msg) ${f === t ? 0 : Math.round(60 * n / max)}%, transparent)">${f === t ? '·' : n}</td>`; }).join('')}</tr>`).join('')}</table>
+    <p class="note">Messages delivered between agents through mindcraft conversations (not in-game chat).</p>`;
+}
+
+function drawScore(run) {
+  const pts = run.events.filter(e => e.type === 'score');
+  const el = $('#score-chart');
+  if (!pts.length) { el.innerHTML = `<p class="muted">No incremental score for this task type${run.score != null ? ` — final score ${fmtScore(run)}` : ''}.</p>`; return; }
+  const W = el.clientWidth || 600, H = 160, pad = 30, t0 = run.t0, t1 = Math.max(run.t1, t0 + 1);
+  const x = t => pad + (t - t0) / (t1 - t0) * (W - pad - 10), y = v => H - 20 - v / 100 * (H - 30);
+  let d = `M${x(t0)},${y(0)}`; let last = 0;
+  for (const p of pts) { d += ` L${x(p.t)},${y(last)} L${x(p.t)},${y(p.value)}`; last = p.value; }
+  d += ` L${x(t1)},${y(last)}`;
+  el.innerHTML = `<svg width="${W}" height="${H}">${[0, 25, 50, 75, 100].map(v => `<line x1="${pad}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="2" y="${y(v) + 4}" fill="var(--muted)" font-size="10">${v}%</text>`).join('')}
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <text x="${pad}" y="${H - 4}" fill="var(--muted)" font-size="10">0:00</text><text x="${W - 50}" y="${H - 4}" fill="var(--muted)" font-size="10">${fmtDur((t1 - t0) / 1000)}</text></svg>`;
+}
+
+function drawTab(run) {
+  const body = $('#tab-body');
+  if (tlState.tab === 'timeline') return drawTimeline(run, body);
+  const list = run.events.map((e, i) => [e, i]).filter(([e]) => tlState.tab === 'convo' ? (e.type === 'msg' || e.type === 'lost') : true); // conversation = what agents actually exchanged
+  body.innerHTML = `<div class="convo"><table id="t-ev"><tr><th class="num">time</th><th>agent</th><th>to</th><th>type</th><th>command</th><th>text</th></tr>
+    ${list.map(([e, i]) => `<tr class="click" data-i="${i}"><td class="num muted" data-v="${Math.round((e.t - run.t0) / 1000)}">${fmtOff(e.t - run.t0)}</td>
+      <td><span class="sw" style="background:${color(typeKey(e))}"></span> <b>${esc(e.agent)}</b></td><td>${e.target && e.target !== 'system' ? esc(e.target) : ''}</td>
+      <td>${esc(TYPES[typeKey(e)] || e.type)}</td><td>${esc(e.cmd || '')}</td><td class="evtext">${esc(String(e.text).slice(0, 300))}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">no events</td></tr>'}</table></div>`;
+  smartTable($('#t-ev'), 'events-' + tlState.tab);
+  body.querySelectorAll('tr[data-i]').forEach(r => r.onclick = () => showDetail(run, run.events[+r.dataset.i]));
+}
+const fmtOff = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+function drawTimeline(run, body) {
+  const keys = Object.keys(TYPES).filter(k => k !== 'setup'); // harness setup (/give of starting items) is not shown
+  body.innerHTML = `
+    <div class="filters" style="align-items:center">
+      <label>zoom <input type="range" id="tl-zoom" min="0.5" max="60" step="0.5" value="${tlState.pps}"> <span id="tl-pps">${tlState.pps}</span> px/s ${tip('run.zoom')}</label>
+      <span class="note">scroll horizontally · hover for summary · click for full text</span> ${tip('run.timeline')} <span class="note">event types</span> ${tip('run.legend')}
+      ${run.events.some(e => e.type === 'score') ? `<label>score look back <input type="number" id="tl-win" min="5" max="600" step="5" value="${tlState.win}" style="width:60px"> s</label> ${tip('run.overlay')}` : ''}
+    </div>
+    <div class="legend">${keys.map(k => `<label><input type="checkbox" data-k="${k}" ${tlState.hidden.has(k) ? '' : 'checked'}><span class="sw" style="background:${color(k)}"></span>${TYPES[k]} ${tip('ev.' + k)}</label>`).join('')}</div>
+    <div id="tl-wrap"></div>`;
+  $('#tl-zoom').oninput = e => { const wrap = $('#tl-wrap'); const frac = (wrap.scrollLeft + wrap.clientWidth / 2) / wrap.scrollWidth; tlState.pps = +e.target.value; $('#tl-pps').textContent = tlState.pps; paint(); wrap.scrollLeft = frac * wrap.scrollWidth - wrap.clientWidth / 2; };
+  body.querySelectorAll('.legend input').forEach(cb => cb.onchange = () => { cb.checked ? tlState.hidden.delete(cb.dataset.k) : tlState.hidden.add(cb.dataset.k); paint(); });
+  $('#tl-win') && ($('#tl-win').onchange = e => { tlState.win = Math.max(5, +e.target.value || 30); });
+  const paint = () => {
+    const t0 = run.t0, dur = Math.max(1, (run.t1 - t0) / 1000);
+    // Labels live in their own column that stays put while the timeline scrolls (LW wide); events start at x = left.
+    const LW = 150, left = 12, W = Math.max($('#tl-wrap').clientWidth - LW - 2, left + dur * tlState.pps + 40);
+    const x = t => left + (t - t0) / 1000 * tlState.pps;
+    // one lane per agent with three sub-rows (talk, act, llm); the score is an overlay across all lanes
+    const SUB = { say: 0, msg: 0, lost: 0, cmd: 1, fail: 1, code: 1, give: 1, drop: 1, craft: 1, error: 1, llm: 2, place: 2, misplace: 2, unbuild: 2, cleanup: 2, inventory: 2 };
+    const laneH = 66, top = 34;
+    const lanes = [...run.agents];
+    const H = top + lanes.length * laneH + 10;
+    const laneY = a => top + Math.max(0, lanes.indexOf(a)) * laneH;
+    let svg = '', lab = '';
+    // time grid
+    const step = [1, 2, 5, 10, 15, 30, 60, 120, 300].find(s => s * tlState.pps >= 70) || 600;
+    for (let s = 0; s <= dur + step; s += step) { const X = left + s * tlState.pps; svg += `<line x1="${X}" x2="${X}" y1="20" y2="${H}" stroke="var(--line)"/><text x="${X + 3}" y="14" fill="var(--muted)">${fmtOff(s * 1000)}</text>`; }
+    lanes.forEach((a, i) => {
+      const Y = top + i * laneH;
+      const bg = `<rect x="0" y="${Y}" width="${W}" height="${laneH}" fill="${i % 2 ? 'transparent' : 'color-mix(in srgb, var(--chip) 50%, transparent)'}"/>`;
+      svg += bg;
+      // label column is HTML (not SVG) so the rows can carry the usual (i) explanations
+      const shade = i % 2 ? '' : ' shade';
+      const m = shortModel(run.per_agent[a]?.model || '');
+      lab += `<div class="tl-lane${shade}" style="top:${Y}px;height:${laneH}px"><span class="nm">${esc(a)}</span><span class="md" title="${esc(m)}">${esc(m)}</span>
+        ${['talk', 'act', 'llm'].map((n, k) => `<span class="sub" style="top:${6 + k * 20}px">${n} ${tip('tl.' + n)}</span>`).join('')}</div>`;
+    });
+    const sc = run.events.filter(e => e.type === 'score');
+    let marks = '';
+    if (sc.length && !tlState.hidden.has('score')) {
+      // Score across the full height (0% at the bottom, 100% at the top of the lanes), plus a marker at every change.
+      // A rise after >= 60 s without any change ("plateau break") gets a heavier marker and a label.
+      const yTop = top + 4, yBot = H - 6, sy = v => yBot - v / 100 * (yBot - yTop);
+      let d = `M${x(t0)},${sy(0)}`, last = 0; for (const p of sc) { d += ` L${x(p.t)},${sy(last)} L${x(p.t)},${sy(p.value)}`; last = p.value; } d += ` L${x(run.t1)},${sy(last)}`;
+      svg += `<path d="${d} L${x(run.t1)},${yBot} L${x(t0)},${yBot} Z" fill="var(--t-score)" fill-opacity=".06" stroke="none"/>`;
+      svg += `<path d="${d}" fill="none" stroke="var(--t-score)" stroke-width="1.6" stroke-opacity=".75"/>`;
+      for (const v of [25, 50, 75, 100]) svg += `<line x1="${left}" x2="${W}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--t-score)" stroke-opacity=".08"/>`;
+      let prev = 0, prevT = t0;
+      run.events.forEach((p, i) => {
+        if (p.type !== 'score') return;
+        const delta = p.value - prev; if (Math.abs(delta) < 0.05) return;
+        const X = x(p.t), plateau = delta > 0 && (p.t - prevT) >= 60000;
+        const col = delta > 0 ? 'var(--ok)' : 'var(--bad)';
+        const tipTxt = `${fmtOff(p.t - t0)} score ${prev.toFixed(1)}% → ${p.value.toFixed(1)}% (${delta > 0 ? '+' : ''}${delta.toFixed(1)})${plateau ? `\nfirst change after ${fmtDur((p.t - prevT) / 1000)} without one` : ''}\nclick: events in the ${tlState.win} s before`;
+        marks += `<g data-sc="${i}" style="cursor:pointer"><title>${esc(tipTxt)}</title>
+          <line x1="${X}" x2="${X}" y1="${top}" y2="${H}" stroke="${col}" stroke-opacity="${plateau ? .9 : .22}" stroke-width="${plateau ? 2 : 1}" ${delta < 0 ? 'stroke-dasharray="4,3"' : ''}/>
+          <line x1="${X}" x2="${X}" y1="${top}" y2="${H}" stroke="transparent" stroke-width="8"/>
+          ${plateau ? `<rect x="${X + 3}" y="${sy(p.value) - 15}" width="${(`+${delta.toFixed(1)}% → ${p.value.toFixed(0)}%`).length * 6 + 8}" height="14" rx="3" fill="var(--panel)" fill-opacity=".85"/><text x="${X + 7}" y="${sy(p.value) - 4}" fill="${col}" font-size="10" font-weight="600">+${delta.toFixed(1)}% → ${p.value.toFixed(0)}%</text>` : ''}</g>`;
+        prev = p.value; prevT = p.t;
+      });
+    }
+    run.events.forEach((e, i) => {
+      const k = typeKey(e); if (tlState.hidden.has(k) || e.type === 'score') return;
+      const X = x(e.t);
+      if (e.type === 'finish') { // end of the task: a red dashed line across all agents
+        svg += `<g data-i="${i}" style="cursor:pointer"><title>${esc(fmtOff(e.t - t0) + ' task finished: ' + e.text)}</title><line x1="${X}" x2="${X}" y1="${top}" y2="${H}" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="5,3"/><line x1="${X}" x2="${X}" y1="${top}" y2="${H}" stroke="transparent" stroke-width="8"/></g>`;
+        return;
+      }
+      if (!lanes.includes(e.agent)) return; // setup (/give) and anything not from an agent of this run
+      const Y = laneY(e.agent) + 6 + (SUB[k] ?? 1) * 20;
+      const w = k === 'llm' && e.detail?.latency_ms ? Math.max(2, e.detail.latency_ms / 1000 * tlState.pps) : 0;
+      const tip = `${fmtOff(e.t - t0)} ${e.agent}${e.target && e.target !== 'system' ? ' → ' + e.target : ''} · ${TYPES[k]}${e.cmd ? ' ' + e.cmd : ''}\n${String(e.text).slice(0, 240)}`;
+      svg += w ? `<rect data-i="${i}" x="${X - w}" y="${Y + 3}" width="${w}" height="10" rx="2" fill="${color(k)}" opacity=".8" style="cursor:pointer"><title>${esc(tip)}</title></rect>`
+        : k === 'msg' ? `<path data-i="${i}" d="M${X - 6},${Y + 2} L${X + 6},${Y + 8} L${X - 6},${Y + 14} Z" fill="${color(k)}" style="cursor:pointer"><title>${esc(tip)}</title></path>`
+        : k === 'lost' ? `<g data-i="${i}" style="cursor:pointer"><title>${esc(tip)}</title><rect x="${X - 6}" y="${Y + 1}" width="12" height="14" fill="transparent"/><path d="M${X - 5},${Y + 3} L${X + 5},${Y + 13} M${X + 5},${Y + 3} L${X - 5},${Y + 13}" stroke="${color(k)}" stroke-width="2.5" stroke-linecap="round"/></g>`
+        : `<rect data-i="${i}" x="${X - 3}" y="${Y + 2}" width="6" height="12" rx="1.5" fill="${color(k)}" style="cursor:pointer"><title>${esc(tip)}</title></rect>`;
+      // arrow to target lane for agent→agent messages and item hand-offs
+      if ((k === 'msg' || k === 'give') && run.agents.includes(e.target)) {
+        const Y2 = laneY(e.target) + 6 + 8;
+        svg += `<line x1="${X}" y1="${Y + 8}" x2="${X}" y2="${Y2}" stroke="${color(k)}" stroke-opacity=".35"/>`;
+      }
+    });
+    $('#tl-wrap').innerHTML = `<div class="tl-row"><div class="tl-lab"><div class="tl-labs" style="width:${LW}px;height:${H}px">${lab}</div></div><svg width="${W}" height="${H}">${svg}${marks}</svg></div>`;
+    $('#tl-wrap').querySelectorAll('[data-i]').forEach(n => n.onclick = () => showDetail(run, run.events[+n.dataset.i]));
+    $('#tl-wrap').querySelectorAll('[data-sc]').forEach(n => n.onclick = () => showScoreChange(run, +n.dataset.sc));
+  };
+  paint();
+}
+
+// What happened just before a score change: every event in the look-back window (and 5 s after), oldest first.
+function showScoreChange(run, i) {
+  const e = run.events[i];
+  const prev = [...run.events.slice(0, i)].reverse().find(x => x.type === 'score');
+  const from = e.t - tlState.win * 1000, to = e.t + 5000;
+  const rows = run.events.filter(x => x.t >= from && x.t <= to && x.type !== 'score' && x.type !== 'llm' && !tlState.hidden.has(typeKey(x)));
+  const d = $('#detail'); d.classList.remove('muted');
+  d.textContent = `${fmtOff(e.t - run.t0)}  score ${(prev?.value ?? 0).toFixed(1)}% → ${e.value.toFixed(1)}%` +
+    `${prev ? `  (previous change ${fmtDur((e.t - prev.t) / 1000)} earlier)` : ''}\n` +
+    `events from ${tlState.win} s before to 5 s after (${rows.length}):\n\n` +
+    (rows.map(x => `${x.t > e.t ? '+' : ' '}${fmtOff(x.t - run.t0)}  ${x.agent}${x.target && x.target !== 'system' ? ' → ' + x.target : ''}  [${TYPES[typeKey(x)] || x.type}${x.cmd ? ' ' + x.cmd : ''}]${x.ok === false ? ' FAILED' : ''}  ${String(x.text).replace(/\s+/g, ' ').slice(0, 220)}`).join('\n') || '(no events in this window)');
+  d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function showDetail(run, e) {
+  const d = $('#detail'); d.classList.remove('muted');
+  const k = typeKey(e);
+  d.textContent = `${fmtOff(e.t - run.t0)}  (${new Date(e.t).toLocaleTimeString()})  ${e.agent}${e.target ? ' → ' + e.target : ''}  [${TYPES[k] || e.type}${e.cmd ? ' ' + e.cmd : ''}]\n\n${e.text}${e.detail ? '\n\n' + JSON.stringify(e.detail, null, 2) : ''}`;
+  d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+</body>
+</html>

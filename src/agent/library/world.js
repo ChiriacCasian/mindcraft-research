@@ -141,6 +141,14 @@ export function getNearestBlocks(bot, block_types=null, distance=8, count=10000)
     return getNearestBlocksWhere(bot, block_ids, distance, count);  
 }
 
+// bot.findBlocks is synchronous and scans a volume that grows with the cube of maxDistance; with the default
+// count (10000) a search for a rare or absent block never exits early. A radius of 256-511 froze agents for
+// 12-40 s in our runs, long enough for the Minecraft server and the MindServer to drop them (restart).
+// Cap radius and count, as in upstream PR #795: findBlocks only sees loaded chunks (view distance 10 = 160
+// blocks), so a larger radius finds nothing more anyway.
+const MAX_SEARCH_DISTANCE = 128;
+const MAX_SEARCH_COUNT = 4000;
+
 export function getNearestBlocksWhere(bot, predicate, distance=8, count=10000) {
     /**
      * Get a list of the nearest blocks that satisfy the given predicate.
@@ -152,6 +160,8 @@ export function getNearestBlocksWhere(bot, predicate, distance=8, count=10000) {
      * @example
      * let waterBlocks = world.getNearestBlocksWhere(bot, block => block.name === 'water', 16, 10);
      **/
+    distance = Math.min(distance, MAX_SEARCH_DISTANCE);
+    count = Math.min(count, MAX_SEARCH_COUNT);
     let positions = bot.findBlocks({matching: predicate, maxDistance: distance, count: count});
     let blocks = positions.map(position => bot.blockAt(position));
     return blocks;

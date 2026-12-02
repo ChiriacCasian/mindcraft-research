@@ -1,3 +1,4 @@
+import './src/utils/log_prefix.js'; // must stay first: timestamps on every log line
 import * as Mindcraft from './src/mindcraft/mindcraft.js';
 import settings from './settings.js';
 import yargs from 'yargs';

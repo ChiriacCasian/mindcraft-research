@@ -67,11 +67,7 @@ export class Examples {
 
     async createExampleMessage(turns) {
         let selected_examples = await this.getRelevant(turns);
-
-        console.log('selected examples:');
-        for (let example of selected_examples) {
-            console.log('Example:', example[0].content)
-        }
+        // (research: no longer logs the selected examples on every model call: ~5% of agents.log, always from the same 4)
 
         let msg = 'Examples of how to respond:\n';
         for (let i=0; i<selected_examples.length; i++) {

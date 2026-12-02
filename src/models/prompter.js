@@ -1,3 +1,4 @@
+import { withCallKind } from '../utils/usage_context.js';
 import { readFileSync, mkdirSync, writeFileSync} from 'fs';
 import { Examples } from '../utils/examples.js';
 import { getCommandDocs } from '../agent/commands/index.js';
@@ -91,6 +92,10 @@ export class Prompter {
             this.embedding_model = createModel({api: chat_model_profile.api});
         }
 
+        // Research instrumentation: per-agent token usage log (read by models that support it).
+        for (const m of [this.chat_model, this.code_model, this.vision_model])
+            if (m) m.usage_log = `./bots/${this.profile.name}/token_usage.jsonl`;
+
         this.skill_libary = new SkillLibrary(agent, this.embedding_model);
         mkdirSync(`./bots/${name}`, { recursive: true });
         writeFileSync(`./bots/${name}/last_profile.json`, JSON.stringify(this.profile, null, 4), (err) => {
@@ -138,10 +143,15 @@ export class Prompter {
         prompt = prompt.replaceAll('$NAME', this.agent.name);
 
         if (prompt.includes('$STATS')) {
-            let stats = await getCommand('!stats').perform(this.agent) + '\n';
-            stats += await getCommand('!entities').perform(this.agent) + '\n';
-            stats += await getCommand('!nearbyBlocks').perform(this.agent);
-            prompt = prompt.replaceAll('$STATS', stats);
+            // Blocked commands are removed from the command map (blacklistCommands),
+            // so skip them here instead of crashing on getCommand(...) === undefined.
+            // The MineCollab construction blocked-actions list blocks !entities.
+            const parts = [];
+            for (const name of ['!stats', '!entities', '!nearbyBlocks']) {
+                const cmd = getCommand(name);
+                if (cmd) parts.push(await cmd.perform(this.agent));
+            }
+            prompt = prompt.replaceAll('$STATS', parts.join('\n'));
         }
         if (prompt.includes('$INVENTORY')) {
             let inventory = await getCommand('!inventory').perform(this.agent);
@@ -226,7 +236,7 @@ export class Prompter {
             let generation;
 
             try {
-                generation = await this.chat_model.sendRequest(messages, prompt);
+                generation = await withCallKind('conversation', () => this.chat_model.sendRequest(messages, prompt));
                 if (typeof generation !== 'string') {
                     console.error('Error: Generated response is not a string', generation);
                     throw new Error('Generated response is not a string');
@@ -246,7 +256,9 @@ export class Prompter {
             }
 
             if (current_msg_time !== this.most_recent_msg_time) {
-                console.warn(`${this.agent.name} received new message while generating, discarding old response.`);
+                // Research: "Generated response" is no longer logged (it repeats "full response to"), so the discarded
+                // text is logged here; otherwise it would be lost.
+                console.warn(`${this.agent.name} received new message while generating, discarding old response: ${String(generation).replace(/\s+/g, ' ').slice(0, 300)}`);
                 return '';
             }
 
@@ -271,7 +283,7 @@ export class Prompter {
         let prompt = this.profile.coding;
         prompt = await this.replaceStrings(prompt, messages, this.coding_examples);
 
-        let resp = await this.code_model.sendRequest(messages, prompt);
+        let resp = await withCallKind('coding', () => this.code_model.sendRequest(messages, prompt));
         this.awaiting_coding = false;
         await this._saveLog(prompt, messages, resp, 'coding');
         return resp;
@@ -281,7 +293,7 @@ export class Prompter {
         await this.checkCooldown();
         let prompt = this.profile.saving_memory;
         prompt = await this.replaceStrings(prompt, null, null, to_summarize);
-        let resp = await this.chat_model.sendRequest([], prompt);
+        let resp = await withCallKind('memory', () => this.chat_model.sendRequest([], prompt));
         await this._saveLog(prompt, to_summarize, resp, 'memSaving');
         if (resp?.includes('</think>')) {
             const [_, afterThink] = resp.split('</think>')
@@ -296,7 +308,7 @@ export class Prompter {
         let messages = this.agent.history.getHistory();
         messages.push({role: 'user', content: new_message});
         prompt = await this.replaceStrings(prompt, null, null, messages);
-        let res = await this.chat_model.sendRequest([], prompt);
+        let res = await withCallKind('should_respond', () => this.chat_model.sendRequest([], prompt));
         return res.trim().toLowerCase() === 'respond';
     }
 
@@ -317,7 +329,7 @@ export class Prompter {
         user_message = await this.replaceStrings(user_message, messages, null, null, last_goals);
         let user_messages = [{role: 'user', content: user_message}];
 
-        let res = await this.chat_model.sendRequest(user_messages, system_message);
+        let res = await withCallKind('goal', () => this.chat_model.sendRequest(user_messages, system_message));
 
         let goal = null;
         try {

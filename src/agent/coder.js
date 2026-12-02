@@ -9,6 +9,20 @@ import {ESLint} from "eslint";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Research fix: the code is the first fenced block of the response. It used to be everything between the first and the
+// LAST ``` of the response, so a response with a second fence (e.g. an extra closing ```) kept a stray ``` in the
+// code, which then failed to compile: 65-80% of grok-4-1-fast's !newAction calls in the hard3/hard3x6 batches.
+export function extractCode(res) {
+    const open = res.indexOf('```');
+    if (open === -1) return '';
+    let start = open + 3;
+    const nl = res.indexOf('\n', start);
+    // a language tag on the opening fence line ("```javascript"); _sanitizeCode() also strips a leading "js"/"javascript"
+    if (nl !== -1 && /^[\w+#.-]*\s*$/.test(res.slice(start, nl))) start = nl + 1;
+    const close = res.indexOf('```', start);
+    return close === -1 ? res.slice(start) : res.slice(start, close);
+}
+
 export class Coder {
     constructor(agent) {
         this.agent = agent;
@@ -40,12 +54,21 @@ export class Coder {
 
         let code = null;
         let no_code_failures = 0;
+        // Research fix: lets ActionManager.stop() abandon this action while it only waits for the model; a response
+        // that arrives after that is dropped (the next action has already reset interrupt_code).
+        const token = this.agent.actions.current_token;
         for (let i=0; i<MAX_ATTEMPTS; i++) {
-            if (this.agent.bot.interrupt_code)
+            if (this.agent.bot.interrupt_code || token?.abandoned)
                 return null;
             const messages_copy = JSON.parse(JSON.stringify(messages));
-            let res = await this.agent.prompter.promptCoding(messages_copy);
-            if (this.agent.bot.interrupt_code)
+            if (token) token.awaiting_model = true;
+            let res;
+            try {
+                res = await this.agent.prompter.promptCoding(messages_copy);
+            } finally {
+                if (token) token.awaiting_model = false;
+            }
+            if (this.agent.bot.interrupt_code || token?.abandoned)
                 return null;
             let contains_code = res.indexOf('```') !== -1;
             if (!contains_code) {
@@ -69,10 +92,23 @@ export class Coder {
                 no_code_failures++;
                 continue;
             }
-            code = res.substring(res.indexOf('```')+3, res.lastIndexOf('```'));
+            code = extractCode(res);
             const result = await this._stageCode(code);
             const executionModule = result.func;
             const lintResult = await this._lintCode(result.src_lint_copy);
+            if (token?.abandoned)
+                return null;
+            if (result.stage_error) {
+                // Research: the raw response, to tell a malformed response from a code-extraction problem
+                console.warn(`Raw coding response (code did not compile: ${result.stage_error}): """${res}"""`);
+            }
+            if (result.stage_error && !lintResult) {
+                // Research fix: code that does not compile used to throw out of _stageCode() before the lint step, so the
+                // action failed with only "Error generating code: SyntaxError: ..." and no retry. It now gets the lint
+                // error and retry below; this covers a compile error the linter does not report.
+                messages.push({ role: 'system', content: `Error: Code could not be compiled: ${result.stage_error}\nPlease try again.` });
+                continue;
+            }
             if (lintResult) {
                 const message = 'Error: Code lint error:'+'\n'+lintResult+'\nPlease try again.';
                 console.warn("Linting error:"+'\n'+lintResult+'\n');
@@ -192,8 +228,14 @@ export class Coder {
             world,
             Vec3,
         });
-        const mainFn = compartment.evaluate(src);
-        
+        let mainFn;
+        try {
+            mainFn = compartment.evaluate(src);
+        } catch (e) {
+            // Research fix: returned instead of thrown, so generateCode() can report it to the model and retry
+            return { func: null, src_lint_copy: src_lint_copy, stage_error: String(e) };
+        }
+
         if (write_result) {
             console.error('Error writing code execution file: ' + write_result);
             return null;

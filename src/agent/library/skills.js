@@ -182,93 +182,103 @@ export async function smeltItem(bot, itemName, num=1) {
 
     console.log('smelting...');
     const furnace = await bot.openFurnace(furnaceBlock);
-    // check if the furnace is already smelting something
-    let input_item = furnace.inputItem();
-    if (input_item && input_item.type !== mc.getItemId(itemName) && input_item.count > 0) {
-        // TODO: check if furnace is currently burning fuel. furnace.fuel is always null, I think there is a bug.
-        // This only checks if the furnace has an input item, but it may not be smelting it and should be cleared.
-        log(bot, `The furnace is currently smelting ${mc.getItemName(input_item.type)}.`);
-        if (placedFurnace)
-            await collectBlock(bot, 'furnace', 1);
-        return false;
-    }
-    // check if the bot has enough items to smelt
-    let inv_counts = world.getInventoryCounts(bot);
-    if (!inv_counts[itemName] || inv_counts[itemName] < num) {
-        log(bot, `You do not have enough ${itemName} to smelt.`);
-        if (placedFurnace)
-            await collectBlock(bot, 'furnace', 1);
-        return false;
-    }
-
-    // fuel the furnace
-    if (!furnace.fuelItem()) {
-        let fuel = mc.getSmeltingFuel(bot);
-        if (!fuel) {
-            log(bot, `You have no fuel to smelt ${itemName}, you need coal, charcoal, or wood.`);
-            if (placedFurnace)
-                await collectBlock(bot, 'furnace', 1);
-            return false;
-        }
-        log(bot, `Using ${fuel.name} as fuel.`);
-
-        const put_fuel = Math.ceil(num / mc.getFuelSmeltOutput(fuel.name));
-
-        if (fuel.count < put_fuel) {
-            log(bot, `You don't have enough ${fuel.name} to smelt ${num} ${itemName}; you need ${put_fuel}.`);
-            if (placedFurnace)
-                await collectBlock(bot, 'furnace', 1);
-            return false;
-        }
-        await furnace.putFuel(fuel.type, null, put_fuel);
-        log(bot, `Added ${put_fuel} ${mc.getItemName(fuel.type)} to furnace fuel.`);
-        console.log(`Added ${put_fuel} ${mc.getItemName(fuel.type)} to furnace fuel.`)
-    }
-    // put the items in the furnace
-    await furnace.putInput(mc.getItemId(itemName), null, num);
-    // wait for the items to smelt
+    // Research fix (furnace items missing from inventory): the early returns below left the furnace window open, and
+    // while a window is open mineflayer keeps the player's inventory in it, not in bot.inventory; anything picked up or
+    // given meanwhile was lost from bot.inventory when the next window opened or the server closed this one. The window
+    // is now closed on every path (closeFurnaceWindow). The checks read the player-inventory part of this window, which
+    // the server just sent and which putFuel/putInput take from (bot.inventory can be behind it).
+    const inv_before = countItems(furnace.items());
     let total = 0;
     let smelted_item = null;
-    await new Promise(resolve => setTimeout(resolve, 200));
-    let last_collected = Date.now();
-    while (total < num) {
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        if (furnace.outputItem()) {
-            smelted_item = await furnace.takeOutput();
-            if (smelted_item) {
-                total += smelted_item.count;
-                last_collected = Date.now();
+    try {
+        // check if the furnace is already smelting something
+        let input_item = furnace.inputItem();
+        if (input_item && input_item.type !== mc.getItemId(itemName) && input_item.count > 0) {
+            // TODO: check if furnace is currently burning fuel. furnace.fuel is always null, I think there is a bug.
+            // This only checks if the furnace has an input item, but it may not be smelting it and should be cleared.
+            log(bot, `The furnace is currently smelting ${mc.getItemName(input_item.type)}.`);
+            return false;
+        }
+        // check if the bot has enough items to smelt
+        if (!inv_before[itemName] || inv_before[itemName] < num) {
+            log(bot, `You do not have enough ${itemName} to smelt.`);
+            return false;
+        }
+
+        // fuel the furnace
+        if (!furnace.fuelItem()) {
+            let fuel = mc.getSmeltingFuel({ inventory: furnace }); // only reads .inventory.items()
+            if (!fuel) {
+                log(bot, `You have no fuel to smelt ${itemName}, you need coal, charcoal, or wood.`);
+                return false;
+            }
+            log(bot, `Using ${fuel.name} as fuel.`);
+
+            const put_fuel = Math.ceil(num / mc.getFuelSmeltOutput(fuel.name));
+
+            if (fuel.count < put_fuel) {
+                log(bot, `You don't have enough ${fuel.name} to smelt ${num} ${itemName}; you need ${put_fuel}.`);
+                return false;
+            }
+            await furnace.putFuel(fuel.type, null, put_fuel);
+            log(bot, `Added ${put_fuel} ${mc.getItemName(fuel.type)} to furnace fuel.`);
+            console.log(`Added ${put_fuel} ${mc.getItemName(fuel.type)} to furnace fuel.`)
+        }
+        // put the items in the furnace
+        await furnace.putInput(mc.getItemId(itemName), null, num);
+        // wait for the items to smelt
+        await new Promise(resolve => setTimeout(resolve, 200));
+        let last_collected = Date.now();
+        while (total < num) {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            if (furnace.outputItem()) {
+                // Research fix: count read before the take-out, which moves this same item object and changes its count
+                // when it is merged into a stack already in the inventory.
+                const count = furnace.outputItem().count;
+                smelted_item = await furnace.takeOutput();
+                if (smelted_item) {
+                    total += count;
+                    last_collected = Date.now();
+                }
+            }
+            if (Date.now() - last_collected > 11000) {
+                break; // if nothing has been collected in 11 seconds, stop
+            }
+            if (bot.interrupt_code) {
+                break;
             }
         }
-        if (Date.now() - last_collected > 11000) {
-            break; // if nothing has been collected in 11 seconds, stop
+        // take all remaining in input/fuel slots
+        if (furnace.inputItem()) {
+            await furnace.takeInput();
         }
-        if (bot.interrupt_code) {
-            break;
+        if (furnace.fuelItem()) {
+            await furnace.takeFuel();
         }
-    }
-    // take all remaining in input/fuel slots
-    if (furnace.inputItem()) {
-        await furnace.takeInput();
-    }
-    if (furnace.fuelItem()) {
-        await furnace.takeFuel();
+    } finally {
+        await closeFurnaceWindow(bot, furnace);
+        if (placedFurnace) {
+            await collectBlock(bot, 'furnace', 1);
+        }
     }
 
-    await bot.closeWindow(furnace);
-
-    if (placedFurnace) {
-        await collectBlock(bot, 'furnace', 1);
-    }
     if (total === 0) {
         log(bot, `Failed to smelt ${itemName}.`);
         return false;
     }
+    // Research fix: report what reached the inventory (server-confirmed), not what the take-out clicks predicted.
+    const smelted_name = mc.getItemName(smelted_item.type);
+    const got = Math.min(total, Math.max(0, (countItems(bot.inventory.items())[smelted_name] || 0) - (inv_before[smelted_name] || 0)));
+    const not_received = got < total ? ` ${total - got} ${smelted_name} did not reach your inventory.` : '';
     if (total < num) {
-        log(bot, `Only smelted ${total} ${mc.getItemName(smelted_item.type)}.`);
+        log(bot, `Only smelted ${total} ${smelted_name}.${not_received}`);
         return false;
     }
-    log(bot, `Successfully smelted ${itemName}, got ${total} ${mc.getItemName(smelted_item.type)}.`);
+    if (got < num) {
+        log(bot, `Smelted ${total} ${smelted_name}.${not_received}`);
+        return false;
+    }
+    log(bot, `Successfully smelted ${itemName}, got ${got} ${smelted_name}.`);
     return true;
 }
 
@@ -292,21 +302,114 @@ export async function clearNearestFurnace(bot) {
     console.log('clearing furnace...');
     const furnace = await bot.openFurnace(furnaceBlock);
     console.log('opened furnace...')
-    // take the items out of the furnace
-    let smelted_item, intput_item, fuel_item;
-    if (furnace.outputItem())
-        smelted_item = await furnace.takeOutput();
-    if (furnace.inputItem())
-        intput_item = await furnace.takeInput();
-    if (furnace.fuelItem())
-        fuel_item = await furnace.takeFuel();
-    console.log(smelted_item, intput_item, fuel_item)
-    let smelted_name = smelted_item ? `${smelted_item.count} ${smelted_item.name}` : `0 smelted items`;
-    let input_name = intput_item ? `${intput_item.count} ${intput_item.name}` : `0 input items`;
-    let fuel_name = fuel_item ? `${fuel_item.count} ${fuel_item.name}` : `0 fuel items`;
-    log(bot, `Cleared furnace, received ${smelted_name}, ${input_name}, and ${fuel_name}.`);
-    return true;
+    // Research fix (furnace items missing from inventory): this never closed the furnace window. mineflayer copies
+    // what was taken out into bot.inventory only when the bot closes the window itself; the next window opened (e.g.
+    // !smeltItem's) or the server closing this one (bot walked away) dropped it, so the cooking tasks' only coal was
+    // reported ("received 64 coal") but never in bot.inventory ("You have no fuel", !inventory without coal), while
+    // the server had it in the bot's inventory. The counts reported were also mineflayer's local prediction of the
+    // clicks (and 0 for a stack merged into the inventory). Now the window is synced with the server and closed, and
+    // the report says what reached the inventory and what is still in the furnace.
+    const in_furnace = countItems(furnace.containerItems());
+    const inv_before = countItems(furnace.items());
+    const takes = [];
+    let synced = false;
+    try {
+        for (const slot of [2, 0, 1]) { // output, input, fuel
+            const item = furnace.slots[slot];
+            // with no room in the inventory, mineflayer's take-out drops the item on the ground; it stays in the furnace
+            if (!item || !hasRoomFor(furnace, item))
+                continue;
+            takes.push({ slot, name: item.name, count: item.count }); // read first: the take-out can zero item.count
+            await bot.putAway(slot);
+        }
+        synced = await syncWindowWithServer(bot, furnace);
+    } finally {
+        await closeFurnaceWindow(bot, furnace, synced);
+    }
+    // furnace.slots now hold what the server says is still in the furnace (or the last known state if it did not answer)
+    const moved = {};
+    for (const take of takes) {
+        const rest = furnace.slots[take.slot];
+        moved[take.name] = (moved[take.name] || 0) + take.count - (rest && rest.name === take.name ? rest.count : 0);
+    }
+    const inv_after = countItems(bot.inventory.items());
+    const received = [], not_received = [];
+    for (const [name, count] of Object.entries(moved)) {
+        const got = Math.min(count, Math.max(0, (inv_after[name] || 0) - (inv_before[name] || 0)));
+        if (got > 0) received.push(`${got} ${name}`);
+        if (count > got) not_received.push(`${count - got} ${name}`);
+    }
+    const left = Object.entries(countItems(furnace.containerItems())).map(([name, count]) => `${count} ${name}`);
+    if (received.length === 0 && not_received.length === 0 && left.length === 0) {
+        log(bot, Object.keys(in_furnace).length === 0 ? `The furnace is empty.` : `Cleared furnace, received nothing.`);
+        return true;
+    }
+    if (not_received.length === 0 && left.length === 0) {
+        log(bot, `Cleared furnace, received ${received.join(', ')}.`);
+        return true;
+    }
+    let message = received.length ? `Received ${received.join(', ')} from the furnace.` : `Received nothing from the furnace.`;
+    if (not_received.length)
+        message += ` Taken out but not in your inventory: ${not_received.join(', ')}.`;
+    if (left.length)
+        message += ` Still in the furnace: ${left.join(', ')}.` + (bot.inventory.emptySlotCount() === 0 ? ' Your inventory is full.' : '');
+    log(bot, message);
+    return false;
+}
 
+// Research fix (furnace items missing from inventory): helpers for smeltItem and clearNearestFurnace.
+function countItems(items) {
+    const counts = {};
+    for (const item of items)
+        counts[item.name] = (counts[item.name] || 0) + item.count;
+    return counts;
+}
+
+function hasRoomFor(window, item) {
+    // mineflayer's putAway test: a non-full stack of the item, or an empty slot, in the player-inventory part
+    return window.findItemRange(window.inventoryStart, window.inventoryEnd, item.type, item.metadata, true, item.nbt) !== null
+        || window.firstEmptySlotRange(window.inventoryStart, window.inventoryEnd) !== null;
+}
+
+async function syncWindowWithServer(bot, window, timeout_ms = 2000) {
+    // After a click, mineflayer's slots are its own prediction until the server corrects them. This asks the server to
+    // resend every slot of the window (mineflayer's no-op click with a stale stateId, which 1.17.1+ servers answer with
+    // the full contents). Returns false if that is not possible or the server did not answer in time.
+    if (typeof bot._syncWindow !== 'function' || !bot.supportFeature('stateIdUsed'))
+        return false;
+    const is_open = window === bot.inventory ? !bot.currentWindow : bot.currentWindow === window;
+    if (!is_open)
+        return false; // the server only answers for the window it has open
+    let timer;
+    const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(false), timeout_ms); });
+    try {
+        return await Promise.race([bot._syncWindow(window).then(() => true), timeout]);
+    } catch (err) {
+        console.warn('window sync failed:', err?.message || err);
+        return false;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function closeFurnaceWindow(bot, furnace, synced = false) {
+    // mineflayer copies the player-inventory part of a window into bot.inventory only when the bot closes it; a window
+    // the server closes (bot too far, block broken, another window opened) is dropped with what it held. So sync with
+    // the server, close, and if either did not happen, resync bot.inventory itself with the server.
+    if (!synced)
+        synced = await syncWindowWithServer(bot, furnace);
+    if (bot.currentWindow === furnace) {
+        try {
+            await furnace.close();
+        } catch (err) {
+            console.warn('closing furnace window failed:', err?.message || err);
+            synced = false;
+        }
+    } else {
+        synced = false;
+    }
+    if (!synced)
+        await syncWindowWithServer(bot, bot.inventory);
 }
 
 
@@ -450,6 +553,10 @@ export async function collectBlock(bot, blockType, num=1, exclude=null) {
     const unsafeBlocks = ['obsidian'];
 
     for (let i=0; i<num; i++) {
+        // Research fix: checked here too, because a failed collect below 'continue's past the check at the end of the
+        // loop; an interrupted collect then went on to the next block until all num were tried.
+        if (bot.interrupt_code)
+            break;
         let blocks = world.getNearestBlocksWhere(bot, block => {
             if (!blocktypes.includes(block.name)) {
                 return false;
@@ -503,8 +610,7 @@ export async function collectBlock(bot, blockType, num=1, exclude=null) {
                 success = true;
             }
             else {
-                await bot.collectBlock.collect(block);
-                success = true;
+                success = await collectUnlessInterrupted(bot, block);
             }
             if (success)
                 collected++;
@@ -526,6 +632,29 @@ export async function collectBlock(bot, blockType, num=1, exclude=null) {
     }
     log(bot, `Collected ${collected} ${blockType}.`);
     return collected > 0;
+}
+
+// Research fix (refused-stop restarts): bot.collectBlock.collect() can keep waiting after the action is interrupted,
+// e.g. for its dropped item to be picked up, which stopping the pathfinder does not end. ActionManager.stop() then
+// gave up after 10 s and killed the process. Returns true when the block was collected, false when interrupted first.
+async function collectUnlessInterrupted(bot, block) {
+    let poll;
+    const interrupted = new Promise(resolve => {
+        poll = setInterval(() => { if (bot.interrupt_code) resolve(false); }, 100);
+    });
+    const collect = bot.collectBlock.collect(block).then(() => true);
+    try {
+        const done = await Promise.race([collect, interrupted]);
+        if (!done) {
+            // Drop the plugin's leftover targets: its unfinished loop then ends at its next check, and the next
+            // collect() does not wait for it (the plugin's cancelTask() waits while any target is left).
+            bot.collectBlock.targets.clear();
+            collect.catch(() => {});
+        }
+        return done;
+    } finally {
+        clearInterval(poll);
+    }
 }
 
 export async function pickupNearbyItems(bot) {
@@ -1017,7 +1146,7 @@ export async function giveToPlayer(bot, itemType, username, num=1) {
     }
     await goToPlayer(bot, username, 3);
     // if we are 2 below the player
-    log(bot, bot.entity.position.y, player.position.y);
+    // (research fix: a debug line here printed the bot's y coordinate, e.g. "-60", into every give result)
     if (bot.entity.position.y < player.position.y - 1) {
         await goToPlayer(bot, username, 1);
     }
@@ -1043,28 +1172,68 @@ export async function giveToPlayer(bot, itemType, username, num=1) {
     }
 
     await bot.lookAt(player.position);
-    if (await discard(bot, itemType, num)) {
-        let given = false;
-        bot.once('playerCollect', (collector, collected) => {
-            console.log(collected.name);
-            if (collector.username === username) {
-                log(bot, `${username} received ${itemType}.`);
-                given = true;
-            }
-        });
-        let start = Date.now();
-        while (!given && !bot.interrupt_code) {
-            await new Promise(resolve => setTimeout(resolve, 500));
-            if (given) {
-                return true;
-            }
-            if (Date.now() - start > 3000) {
-                break;
-            }
+    // Research fix: the result used to come from the first pickup of ANY item by anyone within 3 s: an item taken by a
+    // bystander (whose item_collecting mode picks up items within 8 blocks), or picked up a little later by the receiver,
+    // was reported as "never received", and another item's pickup could be reported as received. Now the item entities
+    // this toss creates are tracked, and the result says who picked up how many.
+    const tossed = new Set(); // ids of the item entities this toss created, until fully picked up
+    const left = {};          // item entity id -> items still in it
+    const pickedUp = {};      // player name -> number of items picked up from them
+    const onSpawn = (e) => {
+        if (e.name === 'item' && e.position && e.position.distanceTo(bot.entity.position) < 3) tossed.add(e.id);
+    };
+    const onCollect = (packet) => {
+        if (!tossed.has(packet.collectedEntityId)) return;
+        const item = bot.entities[packet.collectedEntityId]?.getDroppedItem?.();
+        if (item && item.name !== itemType) { tossed.delete(packet.collectedEntityId); return; } // someone else's drop
+        const collector = bot.entities[packet.collectorEntityId];
+        const who = collector?.username ?? collector?.name ?? 'someone';
+        const n = packet.pickupItemCount ?? item?.count ?? 1;
+        pickedUp[who] = (pickedUp[who] || 0) + n;
+        const id = packet.collectedEntityId;
+        if (left[id] === undefined) left[id] = item?.count ?? n; // a stack can be picked up in parts
+        left[id] -= n;
+        if (left[id] <= 0) tossed.delete(id);
+    };
+    // an item entity that disappears without being picked up merged into a neighbouring stack (Minecraft merges dropped
+    // stacks of the same item), whose pickup is then counted; or it despawned
+    const onGone = (e) => { if (tossed.has(e.id) && left[e.id] === undefined) tossed.delete(e.id); };
+    bot.on('entitySpawn', onSpawn);
+    bot.on('entityGone', onGone);
+    bot._client.on('collect', onCollect);
+    try {
+        if (!await discard(bot, itemType, num))
+            return false; // discard() said why ("You do not have any ...")
+        const stopSpawnWatch = setTimeout(() => bot.removeListener('entitySpawn', onSpawn), 1500);
+        const start = Date.now();
+        // up to 8 s: the receiver's item_collecting mode waits 2 s before it walks to an item
+        while (!bot.interrupt_code && Date.now() - start < 8000) {
+            await new Promise(resolve => setTimeout(resolve, 250));
+            if (Date.now() - start > 1500 && tossed.size === 0) break; // everything tossed has been picked up
         }
+        clearTimeout(stopSpawnWatch);
+        const toReceiver = pickedUp[username] || 0;
+        const others = Object.entries(pickedUp).filter(([who]) => who !== username);
+        if (toReceiver > 0 && !others.length && tossed.size === 0) {
+            log(bot, `${username} received ${itemType}.`);
+            return true;
+        }
+        const parts = [];
+        if (toReceiver > 0) parts.push(`${username} received ${toReceiver}`);
+        for (const [who, n] of others) parts.push(who === bot.username ? `you picked ${n} back up` : `${who} picked up ${n}`);
+        if (tossed.size > 0) parts.push(`${toReceiver || others.length ? 'the rest is' : 'it is'} still on the ground near you`);
+        if (!toReceiver && !others.length)
+            log(bot, `Failed to give ${itemType} to ${username}, it was never received${tossed.size ? '; it is still on the ground near you' : ''}.`);
+        else if (!toReceiver)
+            log(bot, `Failed to give ${itemType} to ${username}, it was never received: ${parts.join(', ')}.`);
+        else
+            log(bot, `Gave ${itemType} to ${username} only partly: ${parts.join(', ')}.`);
+        return false;
+    } finally {
+        bot.removeListener('entitySpawn', onSpawn);
+        bot.removeListener('entityGone', onGone);
+        bot._client.removeListener('collect', onCollect);
     }
-    log(bot, `Failed to give ${itemType} to ${username}, it was never received.`);
-    return false;
 }
 
 export async function goToGoal(bot, goal) {

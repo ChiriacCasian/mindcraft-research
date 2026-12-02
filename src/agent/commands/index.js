@@ -1,3 +1,4 @@
+import { inspect } from 'util';
 import { getBlockId, getItemId } from "../../utils/mcdata.js";
 import { actionsList } from './actions.js';
 import { queryList } from './queries.js';
@@ -214,7 +215,7 @@ export async function executeCommand(agent, message) {
     if (typeof parsed === 'string')
         return parsed; //The command was incorrectly formatted or an invalid input was given.
     else {
-        console.log('parsed command:', parsed);
+        console.log('parsed command: ' + inspect(parsed, { breakLength: Infinity, depth: 4 })); // (research: always one line)
         const command = getCommand(parsed.commandName);
         let numArgs = 0;
         if (parsed.args) {
@@ -223,8 +224,16 @@ export async function executeCommand(agent, message) {
         if (numArgs !== numParams(command))
             return `Command ${command.name} was given ${numArgs} args, but requires ${numParams(command)} args.`;
         else {
-            const result = await command.perform(agent, ...parsed.args);
-            return result;
+            // Research fix: a command that throws (e.g. a query given a level the blueprint does not have) used to reject
+            // out of handleMessage, which most callers do not await: the agent's reply loop for that message died and
+            // the error reached the agent as "An async call that was not awaited failed: ...", i.e. as a mistake in its
+            // own code. It is now the command's result. (Actions run via runAsAction already return their errors.)
+            try {
+                return await command.perform(agent, ...parsed.args);
+            } catch (err) {
+                console.error(`Command ${command.name} threw:`, err?.stack || err);
+                return `Command ${command.name} failed: ${String(err?.message || err).replace(/\s+/g, ' ').slice(0, 300)}`;
+            }
         }
     }
 }

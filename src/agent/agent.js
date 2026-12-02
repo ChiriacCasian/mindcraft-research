@@ -9,7 +9,8 @@ import { ActionManager } from './action_manager.js';
 import { NPCContoller } from './npc/controller.js';
 import { MemoryBank } from './memory_bank.js';
 import { SelfPrompter } from './self_prompter.js';
-import convoManager from './conversation.js';
+import convoManager, { notifyUndelivered } from './conversation.js';
+import { attachResearchLog } from './research_log.js';
 import { handleTranslation, handleEnglishTranslation } from '../utils/translator.js';
 import { addBrowserViewer } from './vision/browser_viewer.js';
 import { serverProxy, sendOutputToServer } from './mindserver_proxy.js';
@@ -17,6 +18,27 @@ import settings from './settings.js';
 import { Task } from './tasks/tasks.js';
 import { speak } from './speak.js';
 import { log, validateNameFormat, handleDisconnection } from './connection_handler.js';
+
+
+// Research: blueprint checks return one "Place/Remove/Replace ... at coordinates" line per wrong block (up to 551 for the
+// flower), which made them ~90% of agents.log. The log keeps a per-block-type count instead; the agent still gets the full
+// text, and it is saved verbatim in the bot's history files.
+function logSafeResult(res) {
+    if (typeof res !== 'string') return res;
+    const lines = res.split('\n');
+    const fix = /^(Place (\w+)|Remove the (\w+)|Replace the (\w+) with a (\w+)) at coordinates/;
+    const fixes = lines.filter(l => fix.test(l.trim()));
+    if (fixes.length < 6) return res;
+    const count = {};
+    for (const l of fixes) {
+        const m = fix.exec(l.trim());
+        const key = m[2] ? `place ${m[2]}` : m[3] ? `remove ${m[3]}` : `replace ${m[4]}->${m[5]}`;
+        count[key] = (count[key] || 0) + 1;
+    }
+    const rest = lines.filter(l => !fix.test(l.trim())).join('\n').trim();
+    const summary = Object.entries(count).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} x${n}`).join(', ');
+    return `${rest}\n[${fixes.length} fixes, listed in full to the agent: ${summary}]`;
+}
 
 export class Agent {
     async start(load_mem=false, init_message=null, count_id=0) {
@@ -121,11 +143,14 @@ export class Agent {
               
                 this._setupEventHandlers(save_data, init_message);
                 this.startEvents();
+                attachResearchLog(this); // research: one-line block/inventory records (logging only)
               
                 if (!load_mem) {
                     if (settings.task) {
+                        // Research fix: the goal (which starts self-prompting) used to be set here, a few seconds before
+                        // initBotTask hands out the task inventory, so every agent's first turns saw an empty inventory.
+                        // initBotTask now sets it right after the inventory is given.
                         this.task.initBotTask();
-                        this.task.setAgentGoal();
                     }
                 } else {
                     // set the goal without initializing the rest of the task
@@ -233,8 +258,15 @@ export class Agent {
     requestInterrupt() {
         this.bot.interrupt_code = true;
         this.bot.stopDigging();
-        this.bot.collectBlock.cancelTask();
+        // Research fix (refused-stop restarts): bot.collectBlock.cancelTask() used to be called here. ActionManager.stop()
+        // calls this every 300 ms, and each call added a 'collectBlock_finished' listener that was never removed
+        // (MaxListenersExceededWarning); apart from waiting, all cancelTask() does is pathfinder.stop(), done below.
         this.bot.pathfinder.stop();
+        // pathfinder.stop() only takes effect when the bot reaches its next path node. A bot that cannot reach it
+        // (blocked by another bot, stuck mid-dig, ...) never stopped, so after 10 s ActionManager.stop() killed the
+        // process. Re-setting the current movements resets the path now: the pathfinder stops at once and a pending
+        // pathfinder.goto() rejects with PathStopped, as after a normal stop.
+        try { this.bot.pathfinder.setMovements(this.bot.pathfinder.movements); } catch { /* bot not spawned yet */ }
         this.bot.pvp.stop();
     }
 
@@ -294,7 +326,12 @@ export class Agent {
 
         // Now translate the message
         message = await handleEnglishTranslation(message);
-        console.log('received message from', source, ':', message);
+        // Research log cleanup: a message from another agent is already logged in full by its sender ("<sender> sending
+        // message to <agent>: ..."), so only a receipt is logged here. The self-prompting prompt repeats the task goal,
+        // which is in run_config.json.
+        const shown = convoManager.isOtherAgent(source) ? `(${message.length} chars)`
+            : message.startsWith('You are self-prompting with the goal') && message.length > 160 ? message.slice(0, 160) + '...' : message;
+        console.log('received message from', source, ':', shown);
 
         const checkInterrupt = () => this.self_prompter.shouldInterrupt(self_prompt) || this.shut_up || convoManager.responseScheduledFor(source);
         
@@ -338,7 +375,15 @@ export class Agent {
                     continue;
                 }
 
-                if (checkInterrupt()) break;
+                if (checkInterrupt()) {
+                    // A newer message from the same agent arrived while this reply was generated: the reply is not
+                    // sent and its command not run, but it is already in history. Say so, or the agent assumes it was.
+                    if (convoManager.isOtherAgent(source) && convoManager.responseScheduledFor(source)) {
+                        this.history.add('system', `Your last reply to ${source} was NOT sent and its command ${command_name} was NOT run, because a newer message from ${source} arrived first. Answer the newer message instead.`);
+                        console.log(`${this.name} undelivered message to ${source}: superseded by a newer message from ${source} (reply not sent, ${command_name} not run) | ${res.replace(/\s+/g, ' ').slice(0, 200)}`);
+                    }
+                    break;
+                }
                 this.self_prompter.handleUserPromptedCmd(self_prompt, isAction(command_name));
 
                 if (settings.show_command_syntax === "full") {
@@ -361,7 +406,7 @@ export class Agent {
 
                 let execute_res = await executeCommand(this, res);
 
-                console.log('Agent executed:', command_name, 'and got:', execute_res);
+                console.log('Agent executed:', command_name, 'and got:', logSafeResult(execute_res));
                 used_command = true;
 
                 if (execute_res)
@@ -397,7 +442,21 @@ export class Agent {
         else {
             // otherwise, use open chat
             this.openChat(message);
-            // note that to_player could be another bot, but if we get here the conversation has ended
+            // Research fix: a reply to a system prompt that addresses another agent by name ("Sam, you around?") also
+            // went only to public chat, with no sign that the agent never got it. Same notice as below.
+            // (Not when the reply's own command is !startConversation: that delivers its message itself. Addressed = the
+            // name is near the start, "Hey Jill, ...", not just mentioned.)
+            const cmd = containsCommand(message);
+            if (self_prompt && !convoManager.isOtherAgent(to_player) && cmd !== '!startConversation') {
+                const said = (cmd ? message.slice(0, message.indexOf(cmd)) : message).trim().slice(0, 30);
+                const named = convoManager.getInGameAgents().find(n => n !== this.name && new RegExp(`\\b${n}\\b`, 'i').test(said));
+                if (named && !convoManager.inConversation(named))
+                    notifyUndelivered(named, `you were not in a conversation with ${named}, so your reply only went to public chat, which agents do not read`, message);
+            }
+            // note that to_player could be another bot, but if we get here the conversation has ended:
+            // only humans see open chat, so tell the agent its reply never reached the other agent
+            if (convoManager.isOtherAgent(to_player))
+                notifyUndelivered(to_player, `your conversation with ${to_player} had already ended, so the reply only went to public chat, which agents do not read`, message);
         }
     }
 
@@ -529,6 +588,9 @@ export class Agent {
     
 
     cleanKill(msg='Killing agent process...', code=1) {
+        // Research: the reason used to go only into the bot's history, so restarts showed up as "unknown" in agents.log
+        // and to the judges.
+        console.log(`Agent process exiting (code ${code}): ${msg}`);
         this.history.add('system', msg);
         this.bot.chat(code > 1 ? 'Restarting.': 'Exiting.');
         this.history.save();
@@ -540,6 +602,10 @@ export class Agent {
             if (res) {
                 await this.history.add('system', `Task ended with score : ${res.score}`);
                 await this.history.save();
+                // Research: this score used to be written only to the bot's history (memory.json), where run_task.sh and
+                // parse.mjs did not look; they read it from agents.log now. Every agent that gets here logs its own; one
+                // that cannot see the whole build (unloaded chunks read as air) is marked, and readers skip it.
+                console.log(`Task ended with score : ${res.score}${res.unloaded ? ` (partial view: ${res.unloaded} blueprint blocks not loaded)` : ''}`);
                 // await new Promise(resolve => setTimeout(resolve, 3000)); // Wait 3 second for save to complete
                 console.log('Task finished:', res.message);
                 this.killAll();

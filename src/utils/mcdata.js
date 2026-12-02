@@ -67,6 +67,16 @@ export function initBot(username) {
 
     const bot = createBot(options);
 
+    // Research fix: the server kicks a player whose chat contains a control character or '§' ("Illegal characters
+    // in chat"), which restarted the agent (DeepSeek replies starting with a tab, 3 kicks). Every chat goes through
+    // here (agent replies, commands, model-written code): tabs and line breaks become spaces, the rest is dropped.
+    // bot.chat only exists once mineflayer has injected its plugins (on 'inject_allowed', whose own listener was
+    // registered by createBot and so runs before this one).
+    bot.once('inject_allowed', () => {
+        const rawChat = bot.chat.bind(bot);
+        bot.chat = (message) => rawChat(String(message).replace(/[\t\n\r\v\f]/g, ' ').replace(/[\u0000-\u001f\u007f§]/g, ''));
+    });
+
     // Throttle position packets to avoid kicks on Paper/Spigot servers
     // Paper enforces stricter packet rate limits than vanilla, causing ECONNRESET
     // when mineflayer sends position updates faster than 50ms apart
@@ -483,6 +493,30 @@ function isBaseItem(item) {
     return loopingItems.has(item) || getItemCraftingRecipes(item) === null;
 }
 
+// Research fix: the planner used to take the first recipe variant whatever the agent held. Since 1.21.5 that is
+// often a newer variant (cake: brown_egg; sugar: honey_bottle), so plans sent agents after items they did not need.
+// Pick the variant whose ingredients the agent already holds the most of; on a tie, the one with fewer of its own
+// (not shared) ingredients that are newer than Minecraft 1.14 (honey, pitcher plants, coloured eggs, ...), i.e. the
+// classic recipe. Item ids do not follow release order, so age is read from the 1.14 item list. Otherwise mindcraft's order.
+let classicItems = null;
+function isClassicItem(name) {
+    if (!classicItems) classicItems = new Set(Object.keys(minecraftData('1.14.4').itemsByName));
+    return classicItems.has(name);
+}
+function pickRecipe(item, inventory, leftovers) {
+    const recipes = getItemCraftingRecipes(item);
+    if (!recipes?.length) return null;
+    const have = name => (inventory[name] || 0) + (leftovers[name] || 0);
+    const held = ([ings]) => Object.entries(ings).reduce((s, [name, n]) => s + Math.min(have(name), n), 0);
+    const newOwn = ([a], [b]) => Object.keys(a).filter(name => !(name in b) && !isClassicItem(name)).length;
+    let best = recipes[0];
+    for (const r of recipes.slice(1)) {
+        const dh = held(r) - held(best);
+        if (dh > 0 || (dh === 0 && newOwn(r, best) < newOwn(best, r))) best = r;
+    }
+    return best;
+}
+
 function craftItem(item, count, inventory, leftovers, crafted = { required: {}, steps: [], leftovers: {} }) {
     // Check available inventory and leftovers first
     const availableInv = inventory[item] || 0;
@@ -511,7 +545,7 @@ function craftItem(item, count, inventory, leftovers, crafted = { required: {}, 
         return crafted;
     }
 
-    const recipe = getItemCraftingRecipes(item)?.[0];
+    const recipe = pickRecipe(item, inventory, leftovers);
     if (!recipe) {
         crafted.required[item] = stillNeeded;
         return crafted;

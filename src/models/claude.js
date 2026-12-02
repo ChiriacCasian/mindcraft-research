@@ -1,6 +1,8 @@
+import { callKind } from '../utils/usage_context.js';
 import Anthropic from '@anthropic-ai/sdk';
 import { strictFormat } from '../utils/text.js';
 import { getKey } from '../utils/keys.js';
+import { appendFileSync } from 'fs';
 
 export class Claude {
     static prefix = 'anthropic';
@@ -20,6 +22,16 @@ export class Claude {
     async sendRequest(turns, systemMessage) {
         const messages = strictFormat(turns);
         let res = null;
+        const started = Date.now();
+        // Research instrumentation: one JSONL line per call, failed calls included (they used to be missing, so the
+        // dashboard showed 0 model-call errors for Claude agents). usage_log is set per agent in prompter.js.
+        const logUsage = (entry) => {
+            if (!this.usage_log) return;
+            try {
+                appendFileSync(this.usage_log, JSON.stringify({ ts: new Date().toISOString(), provider: 'anthropic',
+                    model: this.model_name, kind: callKind(), latency_ms: Date.now() - started, ...entry }) + '\n');
+            } catch (e) { console.warn('token usage log failed:', e.message); }
+        };
         try {
             console.log(`Awaiting anthropic response from ${this.model_name}...`)
             if (!this.params.max_tokens) {
@@ -38,6 +50,14 @@ export class Claude {
             });
 
             console.log('Received.')
+            if (resp.usage) logUsage({
+                request_id: resp._request_id ?? null,
+                input_tokens: resp.usage.input_tokens,
+                output_tokens: resp.usage.output_tokens,
+                cache_read_input_tokens: resp.usage.cache_read_input_tokens || 0,
+                cache_creation_input_tokens: resp.usage.cache_creation_input_tokens || 0,
+                stop_reason: resp.stop_reason,
+            });
             // get first content of type text
             const textContent = resp.content.find(content => content.type === 'text');
             if (textContent) {
@@ -53,7 +73,10 @@ export class Claude {
             } else {
                 res = "My brain disconnected, try again.";
             }
-            console.log(err);
+            // Research: one line instead of the whole error object (headers included); the call is in token_usage.
+            const msg = String(err?.message || err).replace(/\s+/g, ' ').slice(0, 500);
+            console.error(`anthropic request failed: ${err?.status ?? ''} ${msg}`);
+            logUsage({ error: msg, status: err?.status ?? null, request_id: err?.requestID ?? err?.request_id ?? null });
         }
         return res;
     }

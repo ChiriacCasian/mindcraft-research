@@ -84,10 +84,11 @@ export class SkillLibrary {
         let relevant_skill_docs = '#### RELEVANT CODE DOCS ###\nThe following functions are available to use:\n';
         relevant_skill_docs += Array.from(selected_docs).join('\n### ');
 
-        console.log('Selected skill docs:', Array.from(selected_docs).map(doc => {
+        // (research: one line instead of a multi-line array dump)
+        console.log('Selected skill docs: ' + Array.from(selected_docs).map(doc => {
             const first_line_break = doc.indexOf('\n');
             return first_line_break > 0 ? doc.substring(0, first_line_break) : doc;
-        }));
+        }).join(', '));
         return relevant_skill_docs;
     }
 }

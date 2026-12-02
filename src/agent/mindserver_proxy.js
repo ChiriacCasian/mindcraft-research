@@ -35,12 +35,29 @@ class MindServerProxy {
         this.connected = true;
         console.log(name, 'connected to MindServer');
 
-        this.socket.on('disconnect', () => {
-            console.log('Disconnected from MindServer');
+        // Research fix: the agent used to kill itself (restart, losing its current action) on any disconnect, including
+        // a ping timeout after a temporary freeze. socket.io reconnects by itself unless the server or this process
+        // closed the connection on purpose, so wait for that (up to 60 s) and re-register.
+        this.socket.on('disconnect', (reason) => {
+            console.log('Disconnected from MindServer:', reason);
             this.connected = false;
-            if (this.agent) {
+            if (!this.agent) return;
+            if (reason === 'io server disconnect' || reason === 'io client disconnect') {
                 this.agent.cleanKill('Disconnected from MindServer. Killing agent process.');
+                return;
             }
+            clearTimeout(this.reconnectTimer);
+            this.reconnectTimer = setTimeout(() => {
+                if (!this.connected) this.agent.cleanKill('Could not reconnect to MindServer within 60 s. Killing agent process.');
+            }, 60000);
+        });
+        this.socket.on('connect', () => {
+            if (this.connected) return; // the first connect is handled above
+            this.connected = true;
+            clearTimeout(this.reconnectTimer);
+            console.log(name, 'reconnected to MindServer');
+            this.socket.emit('connect-agent-process', name);
+            if (this.logged_in) this.socket.emit('login-agent', name);
         });
 
         this.socket.on('chat-message', (agentName, json) => {
@@ -110,6 +127,7 @@ class MindServerProxy {
     }
 
     login() {
+        this.logged_in = true;
         this.socket.emit('login-agent', this.agent.name);
     }
 

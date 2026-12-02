@@ -234,7 +234,7 @@ export const queryList = [
         },
         perform: function (agent, levelNum) {
             let res = checkLevelBlueprint(agent, levelNum);
-            console.log(res);
+            // research log cleanup: the result is logged (blueprint fixes summarized) as "Agent executed: ..."
             return pad(res);
         }
     }, 
@@ -262,7 +262,7 @@ export const queryList = [
         },
         perform: function (agent, levelNum) {
             let res = agent.task.blueprint.explainLevel(levelNum);
-            console.log(res);
+            // research log cleanup: the result is logged (blueprint fixes summarized) as "Agent executed: ..."
             return pad(res);
         }
     },

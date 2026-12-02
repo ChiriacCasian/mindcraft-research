@@ -1,0 +1,298 @@
+{
+  "auto_run": true,
+  "judges": [
+    {
+      "id": "failure-analysis",
+      "name": "Failure analysis",
+      "enabled": true,
+      "model": "opus",
+      "score": true,
+      "labels": [
+        "success",
+        "model_reasoning",
+        "coordination",
+        "tool_or_harness",
+        "task_or_environment"
+      ],
+      "filters": {
+        "types": [],
+        "outcomes": "all"
+      },
+      "max_total_chars": 160000,
+      "prompt": "Decide what most limited this run.\n\nPick ONE label:\n- success: the team completed the task.\n- model_reasoning: an agent misread the task, miscounted, planned badly, wasted or destroyed resources, or chose wrong actions.\n- coordination: the agents had what they needed but failed to share information, divide work, or hand items over; duplicated or conflicting work.\n- tool_or_harness: the run was derailed by the framework rather than the models: agent restarts/crashes, frozen agents, rate-limited or failed model calls, misleading tool output, commands that did not work as documented.\n- task_or_environment: the task could not be completed as set up (missing materials, resources that do not exist in the world).\n\nScore 0-10: how close the team got to completing the task (10 = completed).\nIn the reasoning, name the decisive moment (time and agent) and say whether a different decision by the agents would have saved the run.",
+      "sources": {
+        "task": {
+          "on": true
+        },
+        "outcome": {
+          "on": true
+        },
+        "metrics": {
+          "on": true
+        },
+        "conversation": {
+          "on": true
+        },
+        "actions": {
+          "on": true
+        },
+        "items": {
+          "on": true
+        },
+        "errors": {
+          "on": true
+        },
+        "score_timeline": {
+          "on": true
+        },
+        "memory": {
+          "on": true,
+          "max": 6000
+        },
+        "harness": {
+          "on": true
+        }
+      },
+      "updated": "2026-11-25T10:11:09.474Z"
+    },
+    {
+      "id": "collaboration",
+      "name": "Collaboration quality",
+      "enabled": true,
+      "model": "opus",
+      "score": true,
+      "labels": [],
+      "filters": {
+        "types": [],
+        "outcomes": "all"
+      },
+      "max_total_chars": 120000,
+      "prompt": "Rate how well the agents collaborated, independent of whether the task succeeded.\n\nConsider: did they share what they held and needed early and accurately; divide the work sensibly; respond to each other; hand items over to the right agent; avoid duplicated, conflicting or destructive work; keep messages short and useful.\n\nScore 0-10 (10 = excellent teamwork). Use the label for the single biggest collaboration problem in 2-4 words (or \"none\").",
+      "sources": {
+        "task": {
+          "on": true
+        },
+        "outcome": {
+          "on": true
+        },
+        "metrics": {
+          "on": true
+        },
+        "conversation": {
+          "on": true
+        },
+        "responses": {
+          "on": true,
+          "max": 30000
+        },
+        "items": {
+          "on": true
+        }
+      },
+      "updated": "2026-11-25T10:11:09.474Z"
+    },
+    {
+      "id": "run-validity",
+      "name": "Run validity",
+      "enabled": true,
+      "model": "opus",
+      "score": false,
+      "labels": [
+        "valid",
+        "degraded",
+        "invalid"
+      ],
+      "filters": {
+        "types": [],
+        "outcomes": "all"
+      },
+      "max_total_chars": 40000,
+      "prompt": "Decide whether this run is a fair measurement of the models, or whether the harness interfered.\n\n- valid: no harness problems, or only ones that did not affect the outcome.\n- degraded: restarts, frozen agents, failed/rate-limited model calls or timeouts cost the team meaningful time or state, but the run still says something about the models.\n- invalid: the harness, not the models, decided the outcome (e.g. agents could not act for long stretches, the run ended early, the setup was broken).\n\nIn the reasoning, list each harness event that mattered with its time and agent.",
+      "sources": {
+        "outcome": {
+          "on": true
+        },
+        "metrics": {
+          "on": true
+        },
+        "errors": {
+          "on": true,
+          "max": 5000
+        },
+        "harness": {
+          "on": true
+        },
+        "run_config": {
+          "on": true
+        }
+      },
+      "updated": "2026-11-25T10:11:09.474Z"
+    },
+    {
+      "id": "mas-failure-modes",
+      "name": "MAS failure modes",
+      "enabled": true,
+      "model": "opus",
+      "score": true,
+      "labels": [
+        "none",
+        "disobey_task_spec",
+        "disobey_role",
+        "step_repetition",
+        "lost_history",
+        "unaware_of_termination",
+        "conversation_reset",
+        "no_clarification",
+        "task_derailment",
+        "information_withholding",
+        "ignored_input",
+        "reasoning_action_mismatch",
+        "premature_termination",
+        "no_verification",
+        "incorrect_verification"
+      ],
+      "filters": {
+        "types": [],
+        "outcomes": "all"
+      },
+      "max_total_chars": 160000,
+      "prompt": "Classify the multi-agent failures in this run with the MAST taxonomy (Cemri et al., 2025). Judge only agent behaviour: harness problems (restarts, failed model calls, kicked bots) are the run-validity judge's job; mention them only where the agents' reaction to them was itself a failure.\n\nModes:\n- disobey_task_spec: ignored a requirement or constraint of the task.\n- disobey_role: did not do the part it agreed to or was assigned.\n- step_repetition: repeated a step that had already failed or was already done.\n- lost_history: forgot or contradicted something said or agreed earlier.\n- unaware_of_termination: did not know when its part or the task was done (kept going, or stopped too soon without noticing).\n- conversation_reset: restarted the discussion or plan and lost progress.\n- no_clarification: acted on an ambiguity instead of asking a teammate.\n- task_derailment: drifted to work that does not serve the goal.\n- information_withholding: had information a teammate needed and did not share it.\n- ignored_input: ignored or dismissed a teammate's message or request.\n- reasoning_action_mismatch: said it would do one thing and did another.\n- premature_termination: ended or declared the task done before the target was met.\n- no_verification: never checked the result (inventory, blueprint, target).\n- incorrect_verification: checked but drew the wrong conclusion.\n- none: no failure that mattered.\n\nIn the reasoning, list every failure you see, one per line: time, agent(s), mode, what happened, what it cost. Then name the single most costly one; use its mode as the label.\nScore 0-10: how much these failures cost the team (10 = none that mattered, 0 = they decided the outcome).",
+      "sources": {
+        "task": {
+          "on": true
+        },
+        "outcome": {
+          "on": true
+        },
+        "metrics": {
+          "on": true
+        },
+        "conversation": {
+          "on": true
+        },
+        "actions": {
+          "on": true
+        },
+        "items": {
+          "on": true
+        },
+        "errors": {
+          "on": true
+        },
+        "score_timeline": {
+          "on": true
+        },
+        "memory": {
+          "on": true,
+          "max": 6000
+        },
+        "harness": {
+          "on": true,
+          "max": 3000
+        }
+      },
+      "updated": "2026-11-30T19:21:00.402Z"
+    },
+    {
+      "id": "shared-understanding",
+      "name": "Shared understanding",
+      "enabled": true,
+      "model": "opus",
+      "score": true,
+      "labels": [
+        "none",
+        "own_inventory",
+        "teammate_state",
+        "task_progress",
+        "world_state",
+        "message_delivery"
+      ],
+      "filters": {
+        "types": [],
+        "outcomes": "all"
+      },
+      "max_total_chars": 160000,
+      "prompt": "Check what the agents believed against what actually happened, and find the false beliefs that changed what they did.\n\nGround truth: command results, item transfers and crafts, the score timeline, the starting inventories in the task definition, and delivery events (messages that never reached the other agent).\n\nCategories:\n- own_inventory: wrong about what it holds or still needs.\n- teammate_state: wrong about what a teammate holds, is doing, or has agreed to.\n- task_progress: wrong about what is done or left (blocks placed, items made, levels finished).\n- world_state: wrong about locations, blocks, resources, stations (crafting table, furnace).\n- message_delivery: believed a message or item reached a teammate when it did not, or the reverse.\n- none: no false belief that mattered.\n\nIn the reasoning, list each consequential false belief: time, agent, the claim (quote it), the truth, and what it led to. Skip slips that were corrected before they mattered. Use the label for the category that cost the most.\nScore 0-10: how accurate the team's shared picture of the task stayed (10 = no consequential false beliefs).",
+      "sources": {
+        "task": {
+          "on": true
+        },
+        "outcome": {
+          "on": true
+        },
+        "conversation": {
+          "on": true
+        },
+        "responses": {
+          "on": true,
+          "max": 30000
+        },
+        "actions": {
+          "on": true
+        },
+        "items": {
+          "on": true
+        },
+        "score_timeline": {
+          "on": true
+        },
+        "memory": {
+          "on": true,
+          "max": 6000
+        },
+        "harness": {
+          "on": true,
+          "max": 4000
+        }
+      },
+      "updated": "2026-11-30T19:21:00.403Z"
+    },
+    {
+      "id": "division-of-labour",
+      "name": "Division of labour",
+      "enabled": true,
+      "model": "opus",
+      "score": true,
+      "labels": [
+        "none",
+        "no_plan",
+        "plan_not_followed",
+        "uneven_load",
+        "duplicated_work",
+        "conflicting_work",
+        "idle_agent",
+        "handoff_bottleneck"
+      ],
+      "filters": {
+        "types": [],
+        "outcomes": "all"
+      },
+      "max_total_chars": 160000,
+      "prompt": "Judge how the team split the work: did they agree a plan early, give each agent a part that fits what it held, keep to it, and re-plan when it stopped working?\n\nIn the reasoning:\n1. The plan as agreed (time, who proposed it, who agreed), or \"no plan\".\n2. Each agent's rough share of the useful work (blocks placed, items gathered or crafted, hand-offs), as percentages, from the actions and item transfers.\n3. Stretches where an agent sat idle or waited on another: time, length, why.\n4. Duplicated or conflicting work: two agents fetching or crafting the same thing, one undoing or mining another's work.\n\nLabels:\n- no_plan: no division of work was agreed.\n- plan_not_followed: a plan was agreed but agents did not keep to it.\n- uneven_load: one agent did most of the work while others could have helped.\n- duplicated_work: agents did the same work twice.\n- conflicting_work: agents undid or blocked each other's work.\n- idle_agent: an agent stayed idle or unproductive for a long stretch.\n- handoff_bottleneck: work stalled waiting for items or answers from one agent.\n- none: the work was divided well.\n\nScore 0-10: how efficiently the work was divided (10 = everyone busy on distinct, useful work). Use the label for the biggest problem.",
+      "sources": {
+        "task": {
+          "on": true
+        },
+        "outcome": {
+          "on": true
+        },
+        "metrics": {
+          "on": true
+        },
+        "conversation": {
+          "on": true
+        },
+        "actions": {
+          "on": true
+        },
+        "items": {
+          "on": true
+        },
+        "score_timeline": {
+          "on": true
+        }
+      },
+      "updated": "2026-11-30T19:21:00.403Z"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import * as skills from '../library/skills.js';
 import settings from '../settings.js';
-import convoManager from '../conversation.js';
+import convoManager, { recentlyUndelivered } from '../conversation.js';
 
 
 function runAsAction (actionFn, resume = false, timeout = -1) {
@@ -46,7 +46,8 @@ export const actionsList = [
                     result = 'Error generating code: ' + e.toString();
                 }
             };
-            await agent.actions.runAction('action:newAction', actionFn, {timeout: settings.code_timeout_mins});
+            const res = await agent.actions.runAction('action:newAction', actionFn, {timeout: settings.code_timeout_mins});
+            if (res?.abandoned) return res.message; // interrupted while the code was still being written
             return result;
         }
     },
@@ -128,7 +129,7 @@ export const actionsList = [
         description: 'Find and go to the nearest block of a given type in a given range.',
         params: {
             'type': { type: 'BlockName', description: 'The block type to go to.' },
-            'search_range': { type: 'float', description: 'The range to search for the block. Minimum 32.', domain: [10, 512] }
+            'search_range': { type: 'float', description: 'The range to search for the block. Minimum 32, maximum 128.', domain: [10, 128, '[]'] }
         },
         perform: runAsAction(async (agent, block_type, range) => {
             if (range < 32) {
@@ -282,12 +283,11 @@ export const actionsList = [
             'num': { type: 'int', description: 'The number of times to smelt the item.', domain: [1, Number.MAX_SAFE_INTEGER] }
         },
         perform: runAsAction(async (agent, item_name, num) => {
-            let success = await skills.smeltItem(agent.bot, item_name, num);
-            if (success) {
-                setTimeout(() => {
-                    agent.cleanKill('Safely restarting to update inventory.');
-                }, 500);
-            }
+            // Research fix: no restart after a successful smelt. The restart ('Safely restarting to update inventory.')
+            // worked around bot.inventory falling out of sync with the server after the furnace window; smeltItem now
+            // closes the window and syncs on every path, and reports what reached the inventory. The restart cost the
+            // agent its conversation and in-progress work every time it smelted.
+            await skills.smeltItem(agent.bot, item_name, num);
         })
     },
     {
@@ -415,7 +415,8 @@ export const actionsList = [
                 return player_name + ' is not a bot, cannot start conversation.';
             if (convoManager.inConversation() && !convoManager.inConversation(player_name)) 
                 convoManager.forceEndCurrentConversation();
-            else if (convoManager.inConversation(player_name))
+            // Research fix: not after a delivery notice, which says to use this command to reach them
+            else if (convoManager.inConversation(player_name) && !recentlyUndelivered(player_name))
                 agent.history.add('system', 'You are already in conversation with ' + player_name + '. Don\'t use this command to talk to them.');
             convoManager.startConversation(player_name, message);
         }
