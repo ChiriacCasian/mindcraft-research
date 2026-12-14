@@ -4,7 +4,7 @@ import { VisionInterpreter } from './vision/vision_interpreter.js';
 import { Prompter } from '../models/prompter.js';
 import { initModes } from './modes.js';
 import { initBot } from '../utils/mcdata.js';
-import { containsCommand, commandExists, executeCommand, truncCommandMessage, isAction, blacklistCommands } from './commands/index.js';
+import { containsCommand, commandExists, executeCommand, truncCommandMessage, isAction, blacklistCommands, extraCommands } from './commands/index.js';
 import { ActionManager } from './action_manager.js';
 import { NPCContoller } from './npc/controller.js';
 import { MemoryBank } from './memory_bank.js';
@@ -366,11 +366,17 @@ export class Agent {
             let command_name = containsCommand(res);
 
             if (command_name) { // contains query or command
+                // Research fix (multi-command replies): only the first command runs, and the agent used to get no sign
+                // that the others were dropped (it then assumed its gives or conversations had happened). It is told now.
+                const notRun = extraCommands(res);
+                const clip = c => c.length > 120 ? c.slice(0, 117) + '...' : c;
+                const notRunNote = notRun.length ? `Your response contained ${notRun.length + 1} commands; only the first one was executed. Not executed: ${notRun.map(clip).join(', ')}.` : '';
+                if (notRun.length) console.log(`${this.name} commands not run (only the first runs): ${notRun.map(clip).join(' | ')}`);
                 res = truncCommandMessage(res); // everything after the command is ignored
                 this.history.add(this.name, res);
                 
                 if (!commandExists(command_name)) {
-                    this.history.add('system', `Command ${command_name} does not exist.`);
+                    this.history.add('system', `Command ${command_name} does not exist.` + (notRun.length ? ` The other commands in your response were not executed either: ${notRun.map(clip).join(', ')}.` : ''));
                     console.warn('Agent hallucinated command:', command_name)
                     continue;
                 }
@@ -410,9 +416,11 @@ export class Agent {
                 used_command = true;
 
                 if (execute_res)
-                    this.history.add('system', execute_res);
-                else
+                    this.history.add('system', notRunNote ? `${execute_res}\n${notRunNote}` : execute_res);
+                else {
+                    if (notRunNote) this.history.add('system', notRunNote);
                     break;
+                }
             }
             else { // conversation response
                 this.history.add(this.name, res);

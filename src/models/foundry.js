@@ -179,7 +179,9 @@ export class Foundry {
             console.error('foundry request failed:', msg);
             this.logUsage({ error: msg.slice(0, 500), status: err?.status ?? null, ...rlFields() });
             saveFailed(); // keep the failed request for debugging provider-side rejections
-            return 'My brain disconnected, try again.';
+            // Research fix: used to return 'My brain disconnected, try again.', which the agent then said to its
+            // teammates as its own words. A failed call is now an empty response (no message is sent).
+            return '';
         }
     }
 

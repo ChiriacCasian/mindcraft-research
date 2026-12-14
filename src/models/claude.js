@@ -21,6 +21,11 @@ export class Claude {
 
     async sendRequest(turns, systemMessage) {
         const messages = strictFormat(turns);
+        // Research fix: a history that ends with the agent's own message was sent as is, which the API treats as an
+        // assistant prefill; claude-haiku-5-5 rejects that with a 400 ("does not support assistant message prefill")
+        // and the turn was lost. Close it with the same filler strictFormat already uses between assistant turns.
+        if (messages.length && messages[messages.length - 1].role === 'assistant')
+            messages.push({ role: 'user', content: '_' });
         let res = null;
         const started = Date.now();
         // Research instrumentation: one JSONL line per call, failed calls included (they used to be missing, so the
@@ -63,15 +68,19 @@ export class Claude {
             if (textContent) {
                 res = textContent.text;
             } else {
+                // Research fix: an empty reply used to become the text 'No response from Claude.', which the agent then
+                // said to its teammates as its own words. It is now an empty response (no message is sent).
                 console.warn('No text content found in the response.');
-                res = 'No response from Claude.';
+                res = '';
             }
         }
         catch (err) {
             if (err.message.includes("does not support image input")) {
                 res = "Vision is only supported by certain models.";
             } else {
-                res = "My brain disconnected, try again.";
+                // Research fix: a failed call used to return 'My brain disconnected, try again.', which the agent said to
+                // its teammates as its own words. A failed call is now an empty response (no message is sent).
+                res = '';
             }
             // Research: one line instead of the whole error object (headers included); the call is in token_usage.
             const msg = String(err?.message || err).replace(/\s+/g, ' ').slice(0, 500);

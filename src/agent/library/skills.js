@@ -365,6 +365,34 @@ function countItems(items) {
     return counts;
 }
 
+// Research fix (collect/pickup results): what reached the inventory since a snapshot, e.g. "3 cobblestone, 1 flint".
+// Results used to count digs or pathing loops instead, so mining a block that drops nothing (a glass pane) reported
+// "Collected 6 glass_pane", and a kill reported "Picked up 0 items" while its drops arrived a moment later.
+function inventoryGains(bot, before) {
+    const now = countItems(bot.inventory.items());
+    const gains = [];
+    for (const [name, n] of Object.entries(now))
+        if (n > (before[name] || 0)) gains.push([name, n - (before[name] || 0)]);
+    return gains;
+}
+function describeGains(gains) {
+    return gains.length ? gains.map(([name, n]) => `${n} ${name}`).join(', ') : 'nothing';
+}
+// Item drops spawn a moment after a block breaks or a mob dies, and an item next to the bot is picked up by the server
+// without any pathing; wait until the inventory has been quiet for a short while (bounded) before reading it.
+async function waitForInventoryToSettle(bot, quietMs = 600, maxMs = 2500) {
+    const start = Date.now();
+    let last = Date.now();
+    const onUpdate = () => { last = Date.now(); };
+    bot.inventory.on('updateSlot', onUpdate);
+    try {
+        while (Date.now() - last < quietMs && Date.now() - start < maxMs)
+            await new Promise(resolve => setTimeout(resolve, 100));
+    } finally {
+        bot.inventory.removeListener('updateSlot', onUpdate);
+    }
+}
+
 function hasRoomFor(window, item) {
     // mineflayer's putAway test: a non-full stack of the item, or an empty slot, in the player-inventory part
     return window.findItemRange(window.inventoryStart, window.inventoryEnd, item.type, item.metadata, true, item.nbt) !== null
@@ -456,6 +484,7 @@ export async function attackEntity(bot, entity, kill=true) {
         await bot.attack(entity);
     }
     else {
+        const invBefore = countItems(bot.inventory.items()); // research fix: report the drops that actually arrived
         bot.pvp.attack(entity);
         while (world.getNearbyEntities(bot, 24).includes(entity)) {
             await new Promise(resolve => setTimeout(resolve, 1000));
@@ -465,7 +494,7 @@ export async function attackEntity(bot, entity, kill=true) {
             }
         }
         log(bot, `Successfully killed ${entity.name}.`);
-        await pickupNearbyItems(bot);
+        await pickupNearbyItems(bot, invBefore);
         return true;
     }
 }
@@ -544,6 +573,7 @@ export async function collectBlock(bot, blockType, num=1, exclude=null) {
     const isLiquid = blockType === 'lava' || blockType === 'water';
 
     let collected = 0;
+    const invBefore = countItems(bot.inventory.items()); // research fix: the result reports what was received
 
     const movements = new pf.Movements(bot);
     movements.dontMineUnderFallingBlock = false;
@@ -628,9 +658,21 @@ export async function collectBlock(bot, blockType, num=1, exclude=null) {
         }
         
         if (bot.interrupt_code)
-            break;  
+            break;
     }
-    log(bot, `Collected ${collected} ${blockType}.`);
+    // Research fix: "Collected N" counted blocks broken, not items received. Unchanged when the inventory gained at
+    // least N of the block type; otherwise it says what was broken and what actually arrived.
+    if (collected > 0 && !isLiquid) {
+        await waitForInventoryToSettle(bot);
+        const gains = inventoryGains(bot, invBefore);
+        const sameType = gains.find(([name]) => name === blockType);
+        if (sameType && sameType[1] >= collected)
+            log(bot, `Collected ${collected} ${blockType}.`);
+        else
+            log(bot, `Broke ${collected} ${blockType}; received ${describeGains(gains)}.`);
+    }
+    else
+        log(bot, `Collected ${collected} ${blockType}.`);
     return collected > 0;
 }
 
@@ -657,7 +699,7 @@ async function collectUnlessInterrupted(bot, block) {
     }
 }
 
-export async function pickupNearbyItems(bot) {
+export async function pickupNearbyItems(bot, since=null) {
     /**
      * Pick up all nearby items.
      * @param {MinecraftBot} bot, reference to the minecraft bot.
@@ -667,8 +709,10 @@ export async function pickupNearbyItems(bot) {
      **/
     const distance = 8;
     const getNearestItem = bot => bot.nearestEntity(entity => entity.name === 'item' && bot.entity.position.distanceTo(entity.position) < distance);
+    // Research fix: the count was the number of items walked to, not what reached the inventory (items next to the bot
+    // are picked up by the server without walking, so a kill reported "Picked up 0 items" while the drops arrived).
+    const invBefore = since || countItems(bot.inventory.items());
     let nearestItem = getNearestItem(bot);
-    let pickedUp = 0;
     while (nearestItem) {
         let movements = new pf.Movements(bot);
         movements.canDig = false;
@@ -680,9 +724,11 @@ export async function pickupNearbyItems(bot) {
         if (prev === nearestItem) {
             break;
         }
-        pickedUp++;
     }
-    log(bot, `Picked up ${pickedUp} items.`);
+    await waitForInventoryToSettle(bot);
+    const gains = inventoryGains(bot, invBefore);
+    const total = gains.reduce((s, [, n]) => s + n, 0);
+    log(bot, total ? `Picked up ${total} items (${describeGains(gains)}).` : `Picked up 0 items.`);
     return true;
 }
 

@@ -174,6 +174,14 @@ export function parseCommandMessage(message) {
     return { commandName, args };
 }
 
+// Research fix (multi-command replies): the commands after the first one in a reply, which are not run. Only names of
+// existing commands count, so prose like "Great!Thanks" is not mistaken for a command.
+export function extraCommands(message) {
+    const re = new RegExp(commandRegex.source, 'g');
+    const found = [...message.matchAll(re)].filter(m => commandMap['!' + m[1]]);
+    return found.slice(1).map(m => m[0]);
+}
+
 export function truncCommandMessage(message) {
     const commandMatch = message.match(commandRegex);
     if (commandMatch) {
@@ -251,7 +259,7 @@ export function getCommandDocs(agent) {
     }
     let docs = `\n*COMMAND DOCS\n You can use the following commands to perform actions and get information about the world. 
     Use the commands with the syntax: !commandName or !commandName("arg1", 1.2, ...) if the command takes arguments.\n
-    Do not use codeblocks. Use double quotes for strings. Only use one command in each response, trailing commands and comments will be ignored.\n`;
+    Do not use codeblocks. Use double quotes for strings. Only the first command in a response is executed. Every command after the first one in the same response is discarded and does not run, and any text after the first command is ignored.\n`;
     for (let command of commandList) {
         if (agent.blocked_actions.includes(command.name)) {
             continue;
