@@ -43,6 +43,11 @@ Last updated 2026-12-15. Items marked **approval** wait for a decision. Nothing 
 
 ## Decisions waiting for approval
 
+- [x] Code timeout cut from 5 to 2.5 min (2026-12-31, `analysis/code_timeout_20261231.md`).
+- [x] Clear the timed-out flag at the start of each action (H27, 2026-12-31).
+- [ ] **approval** No-progress timeout for `!newAction`: stop after about 30 s with no block, inventory or movement change; then the hard limit can go back to 3–4 min (H28).
+- [ ] Read the code of the 17 hung code runs to find why they hang (H28).
+
 - [ ] **approval** Fix priority list (`failures_and_fixes.md`, Part 4): multi-count crafting loss (H19) first.
 - [ ] **approval** The proposed fixes, row by row (#1–#46, H1–H24).
 - [ ] **approval** Planner fixes: plan from the team's needs, print leftovers, wood variants (H23).

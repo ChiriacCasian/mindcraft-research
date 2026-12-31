@@ -159,6 +159,9 @@ export class ActionManager {
             this.currentActionLabel = actionLabel;
             this.currentActionFn = actionFn;
             this.interrupted_by = null;
+            // Research fix (H27): the flag was never cleared, so after one timeout every later action was recorded as
+            // "timed out". Cleared here, after stop(): the previous action has already read it.
+            this.timedout = false;
             started = Date.now();
 
             // timeout in minutes

@@ -521,6 +521,8 @@ Rows H1–H18 come from the Dec 2 profiling and are in the tracker below. These 
 | H24 | Crafted item vanished | 2 cases flagged by the hard2.0x2-crafting report; the multi-count scan found none there | unknown | unverified |
 | H25 | Phantom busy: an agent whose conversation was just closed still counts as busy and turns others away. The closing message contains a command, so it is processed only after 5 s (`longDelay`) or once the agent is idle (`src/agent/conversation.js`). | 35% of turn-aways over the 272 good-harness runs (20% with 3 agents, 37% with 6); five cases read in the logs matched (`analysis/communication_channel.md` F2) | Inflates refusals and gridlock (C6) | verified; fix proposed for the lock channel (close a conversation as soon as its closing message arrives; todo). It does not occur under the inbox, which has no busy state. |
 | H26 | Agents can turn on cheat mode with `!setMode("cheat", true)`. Then `skills.placeBlock` places with `/setblock` (the bots are operators), which creates blocks from nothing and logs no block event. | 2 runs in the whole results tree, both Grok: hard3-20261130 church and hard3-protect-20261228 flower (about 169 blocks placed this way; the run reached 100%). | That run's score is not earned; it is excluded from the protect results (C4) | verified; fix proposed: block cheat mode in task runs (`!setMode` for cheat, or `blocked_actions`) |
+| H27 | The timed-out flag is never cleared: `ActionManager.timedout` is set when any action times out (`action_manager.js:265`) and never reset, so every later action of that agent is recorded as "timed out" | 497 records in 12 agent logs (`stay`, `newAction`, `goToCoordinates`, modes…); `analysis/code_timeout_20261231.md` | Inflates any count of timeouts read from `actions.jsonl`; an interrupted command then returns its output to the agent | fixed 2026-12-31 (the flag is cleared when an action starts) |
+| H28 | Generated code hangs: a `!newAction` stops doing anything (no block, inventory or movement) and waits for the timeout | 17 of 24 real 5-min timeouts, idle 52–296 s (70 min in all); 13 in solo-20261228; Haiku 7, Grok 7, DeepSeek 3 | Agents lost up to 5 min per hang; the limit is now 2.5 min (Done, 2026-12-31) | verified; cause not investigated; a no-progress timeout is proposed |
 
 ---
 
@@ -547,6 +549,8 @@ Rows H1–H18 come from the Dec 2 profiling and are in the tracker below. These 
 | 2026-12-07 | `!collectBlocks` reports what reached the inventory | #1 |
 | 2026-12-07 | Empty model replies handled; memory kept when the summary comes back empty | – |
 | 2026-12-08 | Command docs and results say that only the first command in a reply runs, and which commands did not run | H6, #33 |
+| 2026-12-31 | Code timeout 5 → 2.5 min (`code_timeout_mins`): 95% of normal code actions end within 47 s, and 17 of 24 timeouts at 5 min had hung (`analysis/code_timeout_20261231.md`) | H28 |
+| 2026-12-31 | The timed-out flag is cleared when each action starts | H27 |
 
 ### All proposed fixes, by failure mode
 

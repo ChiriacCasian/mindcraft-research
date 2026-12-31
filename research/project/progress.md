@@ -92,6 +92,7 @@ Each batch reruns a baseline batch above under one condition. Every condition ex
   - f91f829c7353 adds the queueing settings.
   - e2b8b5c314f8 adds the block guard, off unless the condition turns it on.
   - fb7d1a7e4d54 (solo-20261228): the guard code present but off; it behaves as a8e2b43490ba.
+  - dc712c3153be (from Dec 31): code timeout 2.5 min instead of 5, and the timed-out flag fix (H27) (`analysis/code_timeout_20261231.md`). No batch has run on it yet; earlier batches all used 5 min.
 - **Only one condition changed the pass rate significantly:** inbox + queueing on hard2.1x2 (18 → 29 of 48, p = 0.003). It has not been replicated yet.
 - **Write-ups:**
   - lead: `analysis/lead_experiment.md` and C1 in `failures_and_fixes.md`;

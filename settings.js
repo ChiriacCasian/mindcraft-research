@@ -44,7 +44,7 @@ const settings = {
     "protect_correct_blocks": false, // research condition (environment): in construction tasks, agents cannot remove blocks that match the blueprint (src/agent/blueprint_guard.js)
     "allow_vision": false, // allows vision model to interpret screenshots as inputs
     "blocked_actions" : ["!checkBlueprint", "!checkBlueprintLevel", "!getBlueprint", "!getBlueprintLevel", "!stfu"] , // commands to disable and remove from docs. Ex: ["!setMode"]
-    "code_timeout_mins": 5, // minutes code is allowed to run. -1 for no timeout. Research runs: 5, so a looping !newAction returns a timeout error instead of hanging the agent for the rest of the run
+    "code_timeout_mins": 2.5, // minutes a !newAction may take (writing the code + running it). -1 for no timeout. Research runs: 2.5 (was 5 until Dec 31). In 2,609 finished code actions the median was 9 s, 95% ended within 47 s and 12 (0.5%) took over 2.5 min, all builds still placing blocks. 17 of 24 timeouts at 5 min had hung, idle for 1-5 min. See research/project/analysis/code_timeout_20261231.md
     "relevant_docs_count": 5, // number of relevant code function docs to select for prompting. -1 for all
 
     "max_messages": 15, // max number of messages to keep in context
