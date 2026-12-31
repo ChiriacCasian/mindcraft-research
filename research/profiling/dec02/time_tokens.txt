@@ -1,0 +1,32 @@
+Time and tokens, Dec 2 batches. in/out/cached = model tokens (each provider's own tokenizer). model_wait = calls x avg latency, as % of agent time.
+model     task    n |  final   t50   t90 tpeak |   calls   in_k out_k cache% lat_s  wait% |   cost
+deepseek  church  6 |   45.6     -     -  25.4 |    3401  11049   199    11%   2.4    44% |   2.00
+deepseek  church  3 |   42.1  34.2     -  45.3 |    1510   4872    85    10%   2.2    37% |   0.89
+deepseek  flower  6 |   77.8   3.4     -  42.5 |    2597  12400   193     7%   3.1    43% |   2.30
+deepseek  flower  3 |   98.2  10.5  26.0  50.3 |    1752   7853   139     8%   2.9    56% |   1.45
+deepseek  cooking 3 |     ok     -     -   7.5 |     256    770    11    11%   2.1    39% |   0.14
+deepseek  cooking 6 |   fail     -     -     - |     621   1893    32    13%   1.8    38% |   0.33
+gpt-luna  church  6 |   75.1  18.6     -  49.1 |    2725  10094   575    15%   5.8    87% |   1.16
+gpt-luna  church  3 |   85.5  19.3     -  49.7 |    1409   5117   306    15%   5.2    82% |   0.60
+gpt-luna  flower  6 |    100   4.0   6.7  24.2 |    1235   5361   253    16%   5.7    81% |   0.58
+gpt-luna  flower  3 |    100   4.9   8.4  11.6 |     226   1552    58    17%   5.9    66% |   0.16
+gpt-luna  cooking 3 |     ok     -     -   7.3 |     219    650    34     1%   5.1    85% |   0.08
+gpt-luna  cooking 6 |   fail     -     -     - |     491   1469    71     4%   3.7    60% |   0.18
+grok      church  6 |   47.9  34.5     -  34.5 |    3876  12180   305    37%   3.2    69% |   1.78
+grok      church  3 |   44.4     -     -  48.1 |    1753   5635   143    40%   2.8    54% |   0.79
+grok      flower  6 |   90.1   9.0  21.8  24.4 |    3291  17087   303    26%   2.4    43% |   2.77
+grok      flower  3 |   93.5   7.4  21.4  29.5 |    1776  10407   169    28%   3.0    60% |   1.65
+grok      cooking 3 |     ok     -     -   8.2 |     271    833    16    30%   3.3    61% |   0.13
+grok      cooking 6 |   fail     -     -     - |     629   1973    42    30%   2.2    45% |   0.31
+haiku     church  6 |   57.5  31.0     -  49.6 |    3756  16056   479     0%   1.4    30% |   1.85
+haiku     church  3 |   54.9  12.8     -  16.6 |    1817   7818   270     0%   1.9    38% |   0.92
+haiku     flower  6 |   97.1   7.7  10.3  38.7 |    3377  23324   529     0%   1.4    24% |   2.60
+haiku     flower  3 |   97.1   6.7  15.6  17.8 |    1881  11258   281     0%   1.5    32% |   1.27
+haiku     cooking 3 |   fail     -     -     - |     355   1556    43     0%   1.2    28% |   0.18
+haiku     cooking 6 |     ok     -     -   5.9 |     500   2213    59     0%   1.2    29% |   0.25
+
+model        calls     in_M   out_k  cache% out/call in/call_k    cost_$  $/agent_h
+deepseek     10137     38.8     660      9%       65       3.8      7.11      0.434
+gpt-luna      6305     24.2    1296     15%      206       3.8      2.76      0.235
+grok         11596     48.1     977     31%       84       4.1      7.42      0.451
+haiku        11686     62.2    1660      0%      142       5.3      7.05      0.428

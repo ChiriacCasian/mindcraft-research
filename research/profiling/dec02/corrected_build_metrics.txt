@@ -1,0 +1,19 @@
+Corrected build metrics (Dec 2). placed_wrong excludes "air" place events (placement did not happen);
+removed_correct counts a block once when several agents log its break within 2 s.
+model     task     n |     ok  wrong   air wrong% |  rm_raw rm_uniq   rm/ok
+haiku     church   3 |    341     33     0   8.8% |     154     154    0.45
+haiku     flower   3 |    735     27     0   3.5% |     199     194    0.26
+haiku     church   6 |    342     20     8   5.5% |     145     145    0.42
+haiku     flower   6 |   1200      5     0   0.4% |     767     662    0.55
+gpt-luna  church   3 |    679     15    42   2.2% |     409     391    0.58
+gpt-luna  flower   3 |    589     10     0   1.7% |      38      38    0.06
+gpt-luna  church   6 |    815     29    15   3.4% |     575     542    0.67
+gpt-luna  flower   6 |    796     14     0   1.7% |     248     233    0.29
+deepseek  church   3 |    214     68    39  24.1% |      57      57    0.27
+deepseek  flower   3 |    739    244     0  24.8% |     196     196    0.27
+deepseek  church   6 |    288     39    32  11.9% |     134     134    0.47
+deepseek  flower   6 |    895    113     0  11.2% |     462     462    0.52
+grok      church   3 |    350     50    11  12.5% |     195     191    0.55
+grok      flower   3 |    917     44     0   4.6% |     404     401    0.44
+grok      church   6 |    342     92    32  21.2% |     181     179    0.52
+grok      flower   6 |    846    113     0  11.8% |     350     346    0.41

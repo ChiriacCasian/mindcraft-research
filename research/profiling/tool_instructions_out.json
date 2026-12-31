@@ -1,0 +1,713 @@
+{
+ "per_model": {
+  "Haiku": {
+   "runs": 4,
+   "placeHere": 212,
+   "newAction": 522,
+   "gotos_before_placeHere": 145,
+   "outcome": {
+    "wrong_block": 34,
+    "correct": 69,
+    "empty_cell": 90,
+    "empty_cell_removed_later": 69,
+    "empty_cell_never_removed": 21,
+    "nothing": 10,
+    "outside_area": 9
+   },
+   "placed": {
+    "newAction": 2372,
+    "placeHere": 193
+   },
+   "correct": {
+    "newAction": 2322,
+    "placeHere": 69
+   },
+   "placeHere_share": 0.2888283378746594
+  },
+  "DeepSeek": {
+   "runs": 4,
+   "placeHere": 702,
+   "newAction": 363,
+   "gotos_before_placeHere": 623,
+   "outcome": {
+    "correct": 440,
+    "nothing": 84,
+    "outside_area": 36,
+    "wrong_block": 40,
+    "empty_cell": 102,
+    "empty_cell_removed_later": 78,
+    "empty_cell_never_removed": 24
+   },
+   "placed": {
+    "newAction": 2209,
+    "placeHere": 582
+   },
+   "correct": {
+    "newAction": 2080,
+    "placeHere": 440
+   },
+   "placeHere_share": 0.6591549295774648
+  },
+  "GPT-6-luna": {
+   "runs": 4,
+   "placeHere": 4,
+   "newAction": 661,
+   "gotos_before_placeHere": 2,
+   "outcome": {
+    "correct": 2,
+    "outside_area": 1,
+    "empty_cell": 1,
+    "empty_cell_removed_later": 1
+   },
+   "placed": {
+    "newAction": 3362,
+    "placeHere": 3
+   },
+   "correct": {
+    "newAction": 3328,
+    "placeHere": 2
+   },
+   "placeHere_share": 0.006015037593984963
+  },
+  "Grok": {
+   "runs": 4,
+   "placeHere": 872,
+   "newAction": 666,
+   "gotos_before_placeHere": 696,
+   "outcome": {
+    "correct": 400,
+    "empty_cell": 210,
+    "empty_cell_removed_later": 195,
+    "nothing": 149,
+    "empty_cell_never_removed": 15,
+    "wrong_block": 62,
+    "outside_area": 51
+   },
+   "placed": {
+    "newAction": 2276,
+    "placeHere": 672
+   },
+   "correct": {
+    "newAction": 2214,
+    "placeHere": 400
+   },
+   "placeHere_share": 0.5669700910273082
+  }
+ },
+ "per_run": [
+  {
+   "model": "Haiku",
+   "task": "flower",
+   "run": "20261216-031037_flower_six_agents_claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5",
+   "score": 97.10669077757686,
+   "condition": "baseline",
+   "placeHere": 76,
+   "newAction": 249,
+   "gotos_before_placeHere": 47,
+   "outcome": {
+    "wrong_block": 12,
+    "correct": 37,
+    "empty_cell": 20,
+    "empty_cell_removed_later": 18,
+    "empty_cell_never_removed": 2,
+    "nothing": 4,
+    "outside_area": 3
+   },
+   "placed": {
+    "newAction": 1149,
+    "placeHere": 69
+   },
+   "correct": {
+    "newAction": 1135,
+    "placeHere": 37
+   },
+   "offset": {
+    "one_off_sideways": 22,
+    "wrong_height": 13,
+    "further_sideways": 10,
+    "on_target": 12
+   },
+   "closeness": {
+    "2": 25,
+    "1": 30,
+    "3": 1,
+    "0": 1
+   }
+  },
+  {
+   "model": "DeepSeek",
+   "task": "flower",
+   "run": "20261216-031037_flower_six_agents_deepseek-flash+deepseek-flash+deepseek-flash+deepseek-flash+deepseek-flash+deepseek-flash",
+   "score": 86.15107913669064,
+   "condition": "baseline",
+   "placeHere": 330,
+   "newAction": 132,
+   "gotos_before_placeHere": 307,
+   "outcome": {
+    "correct": 242,
+    "nothing": 29,
+    "outside_area": 7,
+    "wrong_block": 12,
+    "empty_cell": 40,
+    "empty_cell_removed_later": 35,
+    "empty_cell_never_removed": 5
+   },
+   "placed": {
+    "newAction": 997,
+    "placeHere": 294
+   },
+   "correct": {
+    "newAction": 954,
+    "placeHere": 242
+   },
+   "offset": {
+    "on_target": 202,
+    "one_off_sideways": 59,
+    "further_sideways": 9,
+    "wrong_height": 24
+   },
+   "closeness": {
+    "1": 107,
+    "0": 124,
+    "0.5": 20,
+    "0.3": 37,
+    "2": 5,
+    "3": 1
+   }
+  },
+  {
+   "model": "GPT-6-luna",
+   "task": "flower",
+   "run": "20261216-031037_flower_six_agents_gpt-luna+gpt-luna+gpt-luna+gpt-luna+gpt-luna+gpt-luna",
+   "score": 97.82214156079854,
+   "condition": "baseline",
+   "placeHere": 1,
+   "newAction": 271,
+   "gotos_before_placeHere": 1,
+   "outcome": {
+    "correct": 1
+   },
+   "placed": {
+    "newAction": 1864,
+    "placeHere": 1
+   },
+   "correct": {
+    "newAction": 1856,
+    "placeHere": 1
+   },
+   "offset": {
+    "on_target": 1
+   },
+   "closeness": {
+    "1": 1
+   }
+  },
+  {
+   "model": "Grok",
+   "task": "flower",
+   "run": "20261216-031037_flower_six_agents_grok-fast+grok-fast+grok-fast+grok-fast+grok-fast+grok-fast",
+   "score": 93.88489208633094,
+   "condition": "baseline",
+   "placeHere": 295,
+   "newAction": 248,
+   "gotos_before_placeHere": 257,
+   "outcome": {
+    "correct": 152,
+    "empty_cell": 70,
+    "empty_cell_removed_later": 65,
+    "nothing": 44,
+    "empty_cell_never_removed": 5,
+    "wrong_block": 23,
+    "outside_area": 6
+   },
+   "placed": {
+    "newAction": 997,
+    "placeHere": 245
+   },
+   "correct": {
+    "newAction": 969,
+    "placeHere": 152
+   },
+   "offset": {
+    "one_off_sideways": 112,
+    "on_target": 86,
+    "wrong_height": 35,
+    "further_sideways": 12
+   },
+   "closeness": {
+    "1": 234,
+    "0.5": 2,
+    "0": 9
+   }
+  },
+  {
+   "model": "Haiku",
+   "task": "church",
+   "run": "20261216-040057_church_six_agents_claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5",
+   "score": 43.02325581395349,
+   "condition": "baseline",
+   "placeHere": 52,
+   "newAction": 164,
+   "gotos_before_placeHere": 32,
+   "outcome": {
+    "empty_cell": 26,
+    "empty_cell_removed_later": 20,
+    "empty_cell_never_removed": 6,
+    "correct": 10,
+    "nothing": 4,
+    "wrong_block": 8,
+    "outside_area": 4
+   },
+   "placed": {
+    "newAction": 278,
+    "placeHere": 44
+   },
+   "correct": {
+    "newAction": 273,
+    "placeHere": 10
+   },
+   "offset": {
+    "one_off_sideways": 11,
+    "wrong_height": 24,
+    "on_target": 2,
+    "further_sideways": 2
+   },
+   "closeness": {
+    "2": 19,
+    "4": 2,
+    "1": 17,
+    "3": 1
+   }
+  },
+  {
+   "model": "GPT-6-luna",
+   "task": "church",
+   "run": "20261216-040100_church_six_agents_gpt-luna+gpt-luna+gpt-luna+gpt-luna+gpt-luna+gpt-luna",
+   "score": 72.35294117647058,
+   "condition": "baseline",
+   "placeHere": 1,
+   "newAction": 304,
+   "gotos_before_placeHere": 0,
+   "outcome": {
+    "outside_area": 1
+   },
+   "placed": {
+    "newAction": 583,
+    "placeHere": 0
+   },
+   "correct": {
+    "newAction": 562,
+    "placeHere": 0
+   },
+   "offset": {},
+   "closeness": {}
+  },
+  {
+   "model": "Grok",
+   "task": "church",
+   "run": "20261216-040100_church_six_agents_grok-fast+grok-fast+grok-fast+grok-fast+grok-fast+grok-fast",
+   "score": 40.524781341107875,
+   "condition": "baseline",
+   "placeHere": 244,
+   "newAction": 203,
+   "gotos_before_placeHere": 191,
+   "outcome": {
+    "correct": 65,
+    "nothing": 55,
+    "wrong_block": 23,
+    "outside_area": 37,
+    "empty_cell": 64,
+    "empty_cell_removed_later": 60,
+    "empty_cell_never_removed": 4
+   },
+   "placed": {
+    "newAction": 298,
+    "placeHere": 152
+   },
+   "correct": {
+    "newAction": 281,
+    "placeHere": 65
+   },
+   "offset": {
+    "one_off_sideways": 61,
+    "on_target": 37,
+    "wrong_height": 48,
+    "further_sideways": 6
+   },
+   "closeness": {
+    "1": 151,
+    "0.5": 1
+   }
+  },
+  {
+   "model": "DeepSeek",
+   "task": "church",
+   "run": "20261216-040104_church_six_agents_deepseek-flash+deepseek-flash+deepseek-flash+deepseek-flash+deepseek-flash+deepseek-flash",
+   "score": 46.017699115044245,
+   "condition": "baseline",
+   "placeHere": 50,
+   "newAction": 100,
+   "gotos_before_placeHere": 27,
+   "outcome": {
+    "correct": 11,
+    "outside_area": 17,
+    "empty_cell": 6,
+    "empty_cell_removed_later": 5,
+    "nothing": 14,
+    "wrong_block": 2,
+    "empty_cell_never_removed": 1
+   },
+   "placed": {
+    "newAction": 290,
+    "placeHere": 19
+   },
+   "correct": {
+    "newAction": 274,
+    "placeHere": 11
+   },
+   "offset": {
+    "on_target": 10,
+    "one_off_sideways": 3,
+    "wrong_height": 3,
+    "further_sideways": 1
+   },
+   "closeness": {
+    "0": 5,
+    "1": 8,
+    "2": 4
+   }
+  },
+  {
+   "model": "Haiku",
+   "task": "flower",
+   "run": "20261216-045953_flower_six_agents_claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5",
+   "score": 94.8306595365419,
+   "condition": "combined",
+   "placeHere": 57,
+   "newAction": 57,
+   "gotos_before_placeHere": 46,
+   "outcome": {
+    "empty_cell": 29,
+    "empty_cell_removed_later": 19,
+    "wrong_block": 11,
+    "correct": 17,
+    "empty_cell_never_removed": 10
+   },
+   "placed": {
+    "newAction": 631,
+    "placeHere": 57
+   },
+   "correct": {
+    "newAction": 603,
+    "placeHere": 17
+   },
+   "offset": {
+    "on_target": 7,
+    "one_off_sideways": 16,
+    "further_sideways": 9,
+    "wrong_height": 21
+   },
+   "closeness": {
+    "0": 2,
+    "1": 13,
+    "2": 30,
+    "3": 8
+   }
+  },
+  {
+   "model": "GPT-6-luna",
+   "task": "flower",
+   "run": "20261216-050002_flower_six_agents_gpt-luna+gpt-luna+gpt-luna+gpt-luna+gpt-luna+gpt-luna",
+   "score": 100.0,
+   "condition": "combined",
+   "placeHere": 1,
+   "newAction": 32,
+   "gotos_before_placeHere": 0,
+   "outcome": {
+    "correct": 1
+   },
+   "placed": {
+    "newAction": 550,
+    "placeHere": 1
+   },
+   "correct": {
+    "newAction": 550,
+    "placeHere": 1
+   },
+   "offset": {
+    "on_target": 1
+   },
+   "closeness": {
+    "0.5": 1
+   }
+  },
+  {
+   "model": "Grok",
+   "task": "flower",
+   "run": "20261216-050011_flower_six_agents_grok-fast+grok-fast+grok-fast+grok-fast+grok-fast+grok-fast",
+   "score": 89.33092224231464,
+   "condition": "combined",
+   "placeHere": 191,
+   "newAction": 126,
+   "gotos_before_placeHere": 137,
+   "outcome": {
+    "nothing": 22,
+    "outside_area": 4,
+    "correct": 127,
+    "empty_cell": 31,
+    "empty_cell_removed_later": 29,
+    "empty_cell_never_removed": 2,
+    "wrong_block": 7
+   },
+   "placed": {
+    "newAction": 758,
+    "placeHere": 165
+   },
+   "correct": {
+    "newAction": 744,
+    "placeHere": 127
+   },
+   "offset": {
+    "on_target": 81,
+    "one_off_sideways": 49,
+    "wrong_height": 28,
+    "further_sideways": 6
+   },
+   "closeness": {
+    "1": 162,
+    "2": 2
+   }
+  },
+  {
+   "model": "DeepSeek",
+   "task": "flower",
+   "run": "20261216-050014_flower_six_agents_deepseek-flash+deepseek-flash+deepseek-flash+deepseek-flash+deepseek-flash+deepseek-flash",
+   "score": 83.27526132404182,
+   "condition": "combined",
+   "placeHere": 264,
+   "newAction": 60,
+   "gotos_before_placeHere": 241,
+   "outcome": {
+    "correct": 166,
+    "nothing": 34,
+    "wrong_block": 20,
+    "empty_cell": 43,
+    "empty_cell_removed_later": 26,
+    "empty_cell_never_removed": 17,
+    "outside_area": 1
+   },
+   "placed": {
+    "newAction": 637,
+    "placeHere": 229
+   },
+   "correct": {
+    "newAction": 594,
+    "placeHere": 166
+   },
+   "offset": {
+    "one_off_sideways": 47,
+    "wrong_height": 40,
+    "on_target": 135,
+    "further_sideways": 6
+   },
+   "closeness": {
+    "1": 142,
+    "0": 64,
+    "2": 14,
+    "3": 4,
+    "0.1": 4
+   }
+  },
+  {
+   "model": "Haiku",
+   "task": "church",
+   "run": "20261216-054325_church_six_agents_claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5",
+   "score": 70.05813953488372,
+   "condition": "combined",
+   "placeHere": 27,
+   "newAction": 52,
+   "gotos_before_placeHere": 20,
+   "outcome": {
+    "empty_cell": 15,
+    "empty_cell_removed_later": 12,
+    "wrong_block": 3,
+    "outside_area": 2,
+    "nothing": 2,
+    "empty_cell_never_removed": 3,
+    "correct": 5
+   },
+   "placed": {
+    "placeHere": 23,
+    "newAction": 314
+   },
+   "correct": {
+    "placeHere": 5,
+    "newAction": 311
+   },
+   "offset": {
+    "wrong_height": 12,
+    "one_off_sideways": 5,
+    "further_sideways": 3,
+    "on_target": 2
+   },
+   "closeness": {
+    "2": 14,
+    "1": 4,
+    "3": 3,
+    "4": 1
+   }
+  },
+  {
+   "model": "GPT-6-luna",
+   "task": "church",
+   "run": "20261216-055010_church_six_agents_gpt-luna+gpt-luna+gpt-luna+gpt-luna+gpt-luna+gpt-luna",
+   "score": 53.25443786982249,
+   "condition": "combined",
+   "placeHere": 1,
+   "newAction": 54,
+   "gotos_before_placeHere": 1,
+   "outcome": {
+    "empty_cell": 1,
+    "empty_cell_removed_later": 1
+   },
+   "placed": {
+    "newAction": 365,
+    "placeHere": 1
+   },
+   "correct": {
+    "newAction": 360,
+    "placeHere": 0
+   },
+   "offset": {
+    "wrong_height": 1
+   },
+   "closeness": {
+    "1": 1
+   }
+  },
+  {
+   "model": "Grok",
+   "task": "church",
+   "run": "20261216-055028_church_six_agents_grok-fast+grok-fast+grok-fast+grok-fast+grok-fast+grok-fast",
+   "score": 46.04105571847507,
+   "condition": "combined",
+   "placeHere": 142,
+   "newAction": 89,
+   "gotos_before_placeHere": 111,
+   "outcome": {
+    "nothing": 28,
+    "correct": 56,
+    "outside_area": 4,
+    "empty_cell": 45,
+    "empty_cell_removed_later": 41,
+    "empty_cell_never_removed": 4,
+    "wrong_block": 9
+   },
+   "placed": {
+    "newAction": 223,
+    "placeHere": 110
+   },
+   "correct": {
+    "newAction": 220,
+    "placeHere": 56
+   },
+   "offset": {
+    "on_target": 42,
+    "one_off_sideways": 49,
+    "wrong_height": 18,
+    "further_sideways": 1
+   },
+   "closeness": {
+    "1": 107,
+    "0.5": 3
+   }
+  },
+  {
+   "model": "DeepSeek",
+   "task": "church",
+   "run": "20261216-055037_church_six_agents_deepseek-flash+deepseek-flash+deepseek-flash+deepseek-flash+deepseek-flash+deepseek-flash",
+   "score": 42.22873900293255,
+   "condition": "combined",
+   "placeHere": 58,
+   "newAction": 71,
+   "gotos_before_placeHere": 48,
+   "outcome": {
+    "empty_cell": 13,
+    "empty_cell_removed_later": 12,
+    "outside_area": 11,
+    "nothing": 7,
+    "empty_cell_never_removed": 1,
+    "wrong_block": 6,
+    "correct": 21
+   },
+   "placed": {
+    "newAction": 285,
+    "placeHere": 40
+   },
+   "correct": {
+    "newAction": 258,
+    "placeHere": 21
+   },
+   "offset": {
+    "wrong_height": 13,
+    "one_off_sideways": 9,
+    "on_target": 17,
+    "further_sideways": 1
+   },
+   "closeness": {
+    "1": 29,
+    "0": 7,
+    "2": 4
+   }
+  }
+ ],
+ "other_tasks": {
+  "Haiku": {
+   "runs": 68,
+   "placeHere": 23,
+   "newAction": 2
+  },
+  "DeepSeek": {
+   "runs": 68,
+   "newAction": 77,
+   "placeHere": 61
+  },
+  "GPT-6-luna": {
+   "runs": 68,
+   "newAction": 13,
+   "placeHere": 11
+  },
+  "Grok": {
+   "runs": 68,
+   "placeHere": 33
+  }
+ },
+ "spearman_placeHere_share_vs_score": {
+  "flower": {
+   "rho": -0.976,
+   "p": 0.0004,
+   "n": 8
+  },
+  "church": {
+   "rho": -0.548,
+   "p": 0.171,
+   "n": 8
+  }
+ },
+ "offset": {
+  "one_off_sideways": 443,
+  "wrong_height": 280,
+  "further_sideways": 66,
+  "on_target": 635
+ },
+ "closeness": {
+  "2": 117,
+  "1": 1006,
+  "3": 18,
+  "0": 212,
+  "0.5": 27,
+  "0.3": 37,
+  "4": 3,
+  "0.1": 4
+ }
+}

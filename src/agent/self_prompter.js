@@ -132,6 +132,13 @@ export class SelfPrompter {
         this.state = PAUSED;
     }
 
+    pauseKeepAction() {
+        // Research (inbox channel): stop self-prompting but let the current action finish. The loop ends after its
+        // current step; a message that arrives meanwhile is answered by the usual busy/idle rules.
+        this.stopLoop(); // not awaited: it waits for the running action
+        this.state = PAUSED;
+    }
+
     shouldInterrupt(is_self_prompt) { // to be called from handleMessage
         return is_self_prompt && (this.state === ACTIVE || this.state === PAUSED) && this.interrupt;
     }

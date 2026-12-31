@@ -255,7 +255,10 @@ export const actionsList = [
     },
     {
         name: '!collectBlocks',
-        description: 'Collect the nearest blocks of a given type.',
+        // Research (2026-12-28): the description says what the command does to placed blocks and to drops. In the 16 build
+        // runs of 2026-12-16 it broke 4,940 correctly placed blueprint blocks (95% of the blueprint blocks it broke), and
+        // 16% of the blocks it mined in build runs never reached the agent.
+        description: 'Collect the nearest blocks of a given type. It mines the nearest matching blocks wherever they are, so there is a high risk of breaking blocks that were already placed correctly, such as blocks of a structure being built; in a construction task, consult the blueprint when using it. Mined blocks drop on the ground before they are picked up, so there is also a risk that some are left on the ground and lost.',
         params: {
             'type': { type: 'BlockName', description: 'The block type to collect.' },
             'num': { type: 'int', description: 'The number of blocks to collect.', domain: [1, Number.MAX_SAFE_INTEGER] }
@@ -298,15 +301,9 @@ export const actionsList = [
             await skills.clearNearestFurnace(agent.bot);
         })
     },
-        {
-        name: '!placeHere',
-        description: 'Place a given block in the current location. Do NOT use to build structures, only use for single blocks/torches.',
-        params: {'type': { type: 'BlockOrItemName', description: 'The block type to place.' }},
-        perform: runAsAction(async (agent, type) => {
-            let pos = agent.bot.entity.position;
-            await skills.placeBlock(agent.bot, type, pos.x, pos.y, pos.z);
-        })
-    },
+    // Research (2026-12-16): !placeHere removed. It placed one block at the agent's feet; in build tasks agents used it
+    // for structures against its own description, and about half of those blocks landed in the wrong cell (often one
+    // level up). Crafting and smelting still place a crafting table or furnace from the inventory when one is needed.
     {
         name: '!attack',
         description: 'Attack and kill the nearest entity of a given type.',
@@ -405,12 +402,27 @@ export const actionsList = [
     },
     {
         name: '!startConversation',
-        description: 'Start a conversation with a bot. (FOR OTHER BOTS ONLY)',
+        // Research (inbox channel): the description must say how the channel works; the lock channel keeps the original text.
+        get description() {
+            return convoManager.isInbox()
+                ? 'Send a message to one or more bots. Messages are always delivered, even when they are talking with someone else, and you can talk with several bots at once. (FOR OTHER BOTS ONLY)'
+                : 'Start a conversation with a bot. (FOR OTHER BOTS ONLY)';
+        },
         params: {
-            'player_name': { type: 'string', description: 'The name of the player to send the message to.' },
+            'player_name': { type: 'string', get description() {
+                return convoManager.isInbox() ? 'The name of the bot to send the message to, or several names separated by commas.' : 'The name of the player to send the message to.';
+            } },
             'message': { type: 'string', description: 'The message to send.' },
         },
         perform: async function (agent, player_name, message) {
+            if (convoManager.isInbox()) {
+                const names = [...new Set(String(player_name).split(/\s*,\s*|\s+and\s+|\s+/).map(n => n.trim()).filter(Boolean))];
+                const bad = names.filter(n => !convoManager.isOtherAgent(n) || n === agent.name);
+                if (!names.length || bad.length)
+                    return `${bad.length ? bad.join(', ') : player_name} ${bad.length > 1 ? 'are not bots' : 'is not a bot'}, message not sent. Bots: ${convoManager.getInGameAgents().filter(n => n !== agent.name).join(', ')}.`;
+                await convoManager.startConversation(names, message);
+                return;
+            }
             if (!convoManager.isOtherAgent(player_name))
                 return player_name + ' is not a bot, cannot start conversation.';
             if (convoManager.inConversation() && !convoManager.inConversation(player_name)) 
@@ -428,6 +440,10 @@ export const actionsList = [
             'player_name': { type: 'string', description: 'The name of the player to end the conversation with.' }
         },
         perform: async function (agent, player_name) {
+            if (convoManager.isInbox()) {
+                convoManager.endConversation(player_name);
+                return `Conversation with ${player_name} ended.`;
+            }
             if (!convoManager.inConversation(player_name))
                 return `Not in conversation with ${player_name}.`;
             convoManager.endConversation(player_name);

@@ -3,6 +3,7 @@ import { executeCommand, getCommand } from '../commands/index.js';
 import { getPosition } from '../library/world.js';
 import { ConstructionTaskValidator, Blueprint } from './construction_tasks.js';
 import { CookingTaskInitiator } from './cooking_tasks.js';
+import { inboxMode } from '../conversation.js';
 
 const PROGRESS_FILE = './hells_kitchen_progress.json';
 
@@ -351,15 +352,26 @@ export class Task {
             }
         }
 
+        // Research (inbox channel): the sentence about ending conversations describes the lock channel; say how this one works.
+        if (inboxMode())
+            add_string = add_string.replace(' You can even end current conversation with any agent using endConversation command and then talk to a new agent using startConversation command.',
+                ' Messages are always delivered, and you can talk with several agents at once.');
+
+        // Research fix (2026-12-28): construction goals say "Make a structure with the blueprint below", but nothing follows
+        // (the goal with the level list is built into this.goal, which nothing sends). The sentence no longer promises a
+        // blueprint below; agents read it with !getBlueprintLevel and !checkBlueprint.
+        const truthful = (g) => this.task_type === 'construction'
+            ? g.replace(/^Make a structure with the blueprint below(?=$|\s)/, 'Make a structure with the blueprint') : g;
+
         // If goal is a string, all agents share the same goal
         if (typeof this.data.goal === 'string') {
-            return this.data.goal + add_string;
+            return truthful(this.data.goal) + add_string;
         }
 
         // If goal is an object, get the goal for this agent's count_id
         if (typeof this.data.goal === 'object' && this.data.goal !== null) {
             const agentId = this.agent.count_id.toString();
-            return (this.data.goal[agentId] || '') + add_string;
+            return truthful(this.data.goal[agentId] || '') + add_string;
         }
 
         return null;

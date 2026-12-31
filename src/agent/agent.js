@@ -11,6 +11,7 @@ import { MemoryBank } from './memory_bank.js';
 import { SelfPrompter } from './self_prompter.js';
 import convoManager, { notifyUndelivered } from './conversation.js';
 import { attachResearchLog } from './research_log.js';
+import { attachBlueprintGuard } from './blueprint_guard.js';
 import { handleTranslation, handleEnglishTranslation } from '../utils/translator.js';
 import { addBrowserViewer } from './vision/browser_viewer.js';
 import { serverProxy, sendOutputToServer } from './mindserver_proxy.js';
@@ -144,6 +145,7 @@ export class Agent {
                 this._setupEventHandlers(save_data, init_message);
                 this.startEvents();
                 attachResearchLog(this); // research: one-line block/inventory records (logging only)
+                attachBlueprintGuard(this); // research condition (settings.protect_correct_blocks): blueprint-matching blocks can't be removed
               
                 if (!load_mem) {
                     if (settings.task) {
@@ -351,7 +353,16 @@ export class Agent {
 
         if (!self_prompt && this.self_prompter.isActive()) // message is from user during self-prompting
             max_responses = 1; // force only respond to this message, then let self-prompting take over
+        // Research (inbox channel, settings.inbox_single_flight): one model turn at a time. A turn (read history, call
+        // the model, record and send the reply) waits for the running one instead of starting a second call, which the
+        // prompter would answer by throwing the first one away. The lock is released before the command runs, so a long
+        // action does not hold up the next turn.
+        const singleFlight = convoManager.singleFlight();
+        let releaseTurn = null;
+        const freeTurn = () => { if (releaseTurn) { releaseTurn(); releaseTurn = null; } };
         for (let i=0; i<max_responses; i++) {
+          if (singleFlight) releaseTurn = await this._acquireTurn(source);
+          try {
             if (checkInterrupt()) break;
             let history = this.history.getHistory();
             let res = await this.prompter.promptConvo(history);
@@ -384,7 +395,11 @@ export class Agent {
                 if (checkInterrupt()) {
                     // A newer message from the same agent arrived while this reply was generated: the reply is not
                     // sent and its command not run, but it is already in history. Say so, or the agent assumes it was.
-                    if (convoManager.isOtherAgent(source) && convoManager.responseScheduledFor(source)) {
+                    if (convoManager.isOtherAgent(source) && convoManager.responseScheduledFor(source) && convoManager.isInbox()) {
+                        this.history.add('system', `Your last reply was NOT sent and its command ${command_name} was NOT run, because newer messages arrived first. Answer them together.`);
+                        console.log(`${this.name} undelivered message to ${source}: superseded by newer messages (reply not sent, ${command_name} not run) | ${res.replace(/\s+/g, ' ').slice(0, 200)}`);
+                    }
+                    else if (convoManager.isOtherAgent(source) && convoManager.responseScheduledFor(source)) {
                         this.history.add('system', `Your last reply to ${source} was NOT sent and its command ${command_name} was NOT run, because a newer message from ${source} arrived first. Answer the newer message instead.`);
                         console.log(`${this.name} undelivered message to ${source}: superseded by a newer message from ${source} (reply not sent, ${command_name} not run) | ${res.replace(/\s+/g, ' ').slice(0, 200)}`);
                     }
@@ -410,6 +425,7 @@ export class Agent {
                         this.routeResponse(source, pre_message);
                 }
 
+                freeTurn(); // the reply is recorded and sent; the next turn may start while the command runs
                 let execute_res = await executeCommand(this, res);
 
                 console.log('Agent executed:', command_name, 'and got:', logSafeResult(execute_res));
@@ -429,14 +445,51 @@ export class Agent {
             }
             
             this.history.save();
+          } finally {
+            freeTurn();
+          }
         }
 
         return used_command;
     }
 
+    // One model turn at a time (settings.inbox_single_flight): resolves with a release function once the turn before
+    // has released. Logged when a turn has to wait, so the batches can be checked.
+    async _acquireTurn(source) {
+        const prev = this._turnTail || Promise.resolve();
+        let release;
+        const mine = new Promise(r => release = r);
+        this._turnTail = prev.then(() => mine);
+        this._turnsWaiting = (this._turnsWaiting || 0) + 1;
+        if (this._turnBusy)
+            console.log(`${this.name} turn for ${source} waits for the running model turn`);
+        await prev;
+        this._turnsWaiting--;
+        this._turnBusy = true;
+        return () => { this._turnBusy = false; release(); };
+    }
+
     async routeResponse(to_player, message) {
         if (this.shut_up) return;
         let self_prompt = to_player === 'system' || to_player === this.name;
+        if (convoManager.isInbox()) {
+            // Inbox channel: a reply to agents' messages goes to every agent of that batch. A reply to a system prompt
+            // (self-prompt, command result) goes to public chat, as it does in the lock channel when no conversation
+            // is open, with the same notice when it addresses another agent by name.
+            if (convoManager.isOtherAgent(to_player)) {
+                convoManager.sendInboxReply(to_player, message);
+                return;
+            }
+            this.openChat(message);
+            const cmd = containsCommand(message);
+            if (self_prompt && cmd !== '!startConversation') {
+                const said = (cmd ? message.slice(0, message.indexOf(cmd)) : message).trim().slice(0, 30);
+                const named = convoManager.getInGameAgents().find(n => n !== this.name && new RegExp(`\\b${n}\\b`, 'i').test(said));
+                if (named)
+                    notifyUndelivered(named, `your reply was not sent to ${named}; it only went to public chat, which agents do not read`, message);
+            }
+            return;
+        }
         if (self_prompt && this.last_sender) {
             // this is for when the agent is prompted by system while still in conversation
             // so it can respond to events like death but be routed back to the last sender

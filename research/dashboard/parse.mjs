@@ -17,7 +17,7 @@ export function priceFor(model) {
   const p = PRICES.find(([re]) => re.test(model || ''));
   return p ? { input: p[1], output: p[2] } : null;
 }
-function callCost(u) {
+export function callCost(u) {
   const p = priceFor(u.model);
   if (!p) return null;
   const cached = u.cache_read_input_tokens || 0;
@@ -107,6 +107,7 @@ function parseRun(dir, root) {
   let lastScore = null, finalMsg = null, finalScore = null;
   let crashed = false, legacyScore = null;
   const endScores = []; // "Task ended with score" lines in agents.log (since 2026-12-01)
+  const lastBreak = new Map(); // block position -> last break { t, agent } (several agents digging one block)
   for (const raw of lines) {
     const m = LINE.exec(raw);
     if (!m) {
@@ -150,6 +151,15 @@ function parseRun(dir, root) {
     } else if ((mm = /^Block event: (\{.*\})$/.exec(msg))) {
       // research_log.js: a block this agent placed or broke inside the blueprint
       let b; try { b = JSON.parse(mm[1]); } catch { b = null; }
+      // A "place" that left air did not place anything (bot.placeBlock returned but the position is empty): not a
+      // misplacement. A break of the same position by another agent within 2 s is one block dug by several agents at
+      // once (each bot.dig resolves and logs it): credited once, to the first.
+      if (b && b.op === 'place' && b.block === 'air') b = null;
+      if (b && b.op !== 'place') {
+        const key = `${b.x},${b.y},${b.z}`, prev = lastBreak.get(key);
+        if (prev && prev.agent !== who && t - prev.t < 2000) b = null;
+        else lastBreak.set(key, { t, agent: who });
+      }
       if (b) {
         const where = `${b.block} at ${b.x},${b.y},${b.z} (level ${b.level}${b.expected !== b.block ? `, blueprint: ${b.expected}` : ''})`;
         const kind = b.op === 'place' ? (b.correct ? 'placed_ok' : 'placed_wrong') : (b.was_correct ? 'removed_correct' : 'removed_wrong');

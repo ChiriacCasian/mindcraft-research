@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="372" viewBox="0 0 720 372" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect width="720" height="372" fill="#ffffff"/>
+<text x="24" y="30" font-size="17" font-weight="600" fill="#191919">What a !placeHere call produced in build tasks</text>
+<text x="24" y="52" font-size="12.5" fill="#666666">Every executed !placeHere in the 16 build runs, by what ended up in the world. GPT-6-luna made only 4 (in “All models”).</text>
+<rect x="24" y="68" width="12" height="12" rx="3" fill="#257de0"/><text x="42" y="78.5" font-size="12.5" fill="#191919">Right block, right cell</text>
+<rect x="215.79999999999998" y="68" width="12" height="12" rx="3" fill="#f47230"/><text x="233.79999999999998" y="78.5" font-size="12.5" fill="#191919">Block in a cell meant to stay empty</text>
+<rect x="486.79999999999995" y="68" width="12" height="12" rx="3" fill="#00b894"/><text x="504.79999999999995" y="78.5" font-size="12.5" fill="#191919">Wrong block for that cell</text>
+<rect x="24" y="88" width="12" height="12" rx="3" fill="#f2a600"/><text x="42" y="98.5" font-size="12.5" fill="#191919">Outside the build</text>
+<rect x="176.2" y="88" width="12" height="12" rx="3" fill="#b4b9c1"/><text x="194.2" y="98.5" font-size="12.5" fill="#191919">Nothing placed</text>
+<text x="24" y="139" font-size="13" font-weight="600" fill="#191919">Haiku</text>
+<text x="24" y="155" font-size="11.5" fill="#666666">212 calls</text>
+<rect x="160.0" y="128" width="167.2" height="24" fill="#257de0"/>
+<text x="243.6" y="144.5" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">33%</text>
+<rect x="329.2" y="128" width="218.8" height="24" fill="#f47230"/>
+<text x="438.6" y="144.5" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">42%</text>
+<rect x="550.0" y="128" width="81.4" height="24" fill="#00b894"/>
+<text x="590.7" y="144.5" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">16%</text>
+<rect x="633.4" y="128" width="20.1" height="24" fill="#f2a600"/>
+<path d="M655.5,128 h20.5 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-20.5 z" fill="#b4b9c1"/>
+<text x="667.7" y="144.5" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">5%</text>
+<text x="24" y="189" font-size="13" font-weight="600" fill="#191919">Grok</text>
+<text x="24" y="205" font-size="11.5" fill="#666666">872 calls</text>
+<rect x="160.0" y="178" width="236.5" height="24" fill="#257de0"/>
+<text x="278.3" y="194.5" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">46%</text>
+<rect x="398.5" y="178" width="123.2" height="24" fill="#f47230"/>
+<text x="460.1" y="194.5" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">24%</text>
+<rect x="523.8" y="178" width="35.0" height="24" fill="#00b894"/>
+<text x="541.2" y="194.5" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">7%</text>
+<rect x="560.7" y="178" width="28.4" height="24" fill="#f2a600"/>
+<text x="574.9" y="194.5" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">6%</text>
+<path d="M591.1,178 h84.9 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-84.9 z" fill="#b4b9c1"/>
+<text x="635.6" y="194.5" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">17%</text>
+<text x="24" y="239" font-size="13" font-weight="600" fill="#191919">DeepSeek</text>
+<text x="24" y="255" font-size="11.5" fill="#666666">702 calls</text>
+<rect x="160.0" y="228" width="323.9" height="24" fill="#257de0"/>
+<text x="322.0" y="244.5" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">63%</text>
+<rect x="485.9" y="228" width="73.6" height="24" fill="#f47230"/>
+<text x="522.7" y="244.5" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">15%</text>
+<rect x="561.5" y="228" width="27.6" height="24" fill="#00b894"/>
+<text x="575.3" y="244.5" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">6%</text>
+<rect x="591.1" y="228" width="24.7" height="24" fill="#f2a600"/>
+<text x="603.4" y="244.5" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">5%</text>
+<path d="M617.8,228 h58.2 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-58.2 z" fill="#b4b9c1"/>
+<text x="648.9" y="244.5" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">12%</text>
+<line x1="24" x2="696" y1="276" y2="276" stroke="#e7e7e7"/>
+<text x="24" y="299" font-size="13" font-weight="600" fill="#191919">All models</text>
+<text x="24" y="315" font-size="11.5" fill="#666666">1,790 calls</text>
+<rect x="160.0" y="288" width="262.6" height="24" fill="#257de0"/>
+<text x="291.3" y="304.5" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">51%</text>
+<rect x="424.6" y="288" width="115.1" height="24" fill="#f47230"/>
+<text x="482.2" y="304.5" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">23%</text>
+<rect x="541.7" y="288" width="37.5" height="24" fill="#00b894"/>
+<text x="560.5" y="304.5" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">8%</text>
+<rect x="581.2" y="288" width="26.2" height="24" fill="#f2a600"/>
+<text x="594.3" y="304.5" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">5%</text>
+<path d="M609.4,288 h66.6 a4,4 0 0 1 4,4 v16 a4,4 0 0 1 -4,4 h-66.6 z" fill="#b4b9c1"/>
+<text x="644.7" y="304.5" font-size="12" font-weight="600" fill="#0b0b0b" text-anchor="middle">14%</text>
+<text x="24" y="350" font-size="11.5" fill="#666666">Of the 403 blocks placed in cells meant to stay empty, 343 were removed later (extra work) and 60 were still there at the end.</text>
+<text x="24" y="368" font-size="11.5" fill="#666666">“Nothing placed”: no material, placement failed or interrupted. “Outside the build”: placed, but not in the blueprint grid.</text>
+</svg>

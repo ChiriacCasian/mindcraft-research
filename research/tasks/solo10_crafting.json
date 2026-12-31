@@ -1,0 +1,186 @@
+{
+  "multiagent_crafting_requires_ctable_lectern_0_with_plan__depth_2_num_agents_1": {
+    "goal": "Collaborate with other agents to craft an lectern",
+    "initial_inventory": {
+      "0": {
+        "oak_log": 3,
+        "paper": 9,
+        "crafting_table": 1,
+        "leather": 3
+      }
+    },
+    "agent_count": 1,
+    "target": "lectern",
+    "number_of_target": 1,
+    "type": "techtree",
+    "max_depth": 3,
+    "depth": 2,
+    "timeout": 500,
+    "blocked_actions": {
+      "0": []
+    },
+    "missing_items": [],
+    "requires_crafting_table": true
+  },
+  "multiagent_crafting_requires_ctable_cyan_stained_glass_0_with_plan__depth_1_num_agents_1": {
+    "goal": "Collaborate with other agents to craft an cyan_stained_glass",
+    "initial_inventory": {
+      "0": {
+        "glass": 8,
+        "blue_dye": 1,
+        "crafting_table": 1,
+        "green_dye": 1
+      }
+    },
+    "agent_count": 1,
+    "target": "cyan_stained_glass",
+    "number_of_target": 1,
+    "type": "techtree",
+    "max_depth": 2,
+    "depth": 1,
+    "timeout": 500,
+    "blocked_actions": {
+      "0": []
+    },
+    "missing_items": [],
+    "requires_crafting_table": true
+  },
+  "multiagent_crafting_requires_ctable_polished_granite_0_with_plan__depth_1_num_agents_1": {
+    "goal": "Collaborate with other agents to craft an polished_granite",
+    "initial_inventory": {
+      "0": {
+        "diorite": 4,
+        "quartz": 4,
+        "crafting_table": 1
+      }
+    },
+    "agent_count": 1,
+    "target": "polished_granite",
+    "number_of_target": 1,
+    "type": "techtree",
+    "max_depth": 2,
+    "depth": 1,
+    "timeout": 500,
+    "blocked_actions": {
+      "0": []
+    },
+    "missing_items": [],
+    "requires_crafting_table": true
+  },
+  "multiagent_crafting_requires_ctable_dark_prismarine_0_with_plan__depth_0_num_agents_1": {
+    "goal": "Collaborate with other agents to craft an dark_prismarine",
+    "initial_inventory": {
+      "0": {
+        "prismarine_shard": 8,
+        "black_dye": 1,
+        "crafting_table": 1
+      }
+    },
+    "agent_count": 1,
+    "target": "dark_prismarine",
+    "number_of_target": 1,
+    "type": "techtree",
+    "max_depth": 1,
+    "depth": 0,
+    "timeout": 500,
+    "blocked_actions": {
+      "0": []
+    },
+    "missing_items": [],
+    "requires_crafting_table": true
+  },
+  "multiagent_crafting_requires_ctable_cyan_bed_0_with_plan__depth_2_num_agents_1": {
+    "goal": "Collaborate with other agents to craft an cyan_bed",
+    "initial_inventory": {
+      "0": {
+        "blue_dye": 2,
+        "black_wool": 3,
+        "crafting_table": 1,
+        "green_dye": 2,
+        "oak_log": 1
+      }
+    },
+    "agent_count": 1,
+    "target": "cyan_bed",
+    "number_of_target": 1,
+    "type": "techtree",
+    "max_depth": 3,
+    "depth": 2,
+    "timeout": 500,
+    "blocked_actions": {
+      "0": []
+    },
+    "missing_items": [],
+    "requires_crafting_table": true
+  },
+  "multiagent_crafting_requires_ctable_cyan_banner_1_with_plan__depth_2_num_agents_1": {
+    "goal": "Collaborate with other agents to craft an cyan_banner",
+    "initial_inventory": {
+      "0": {
+        "blue_dye": 3,
+        "green_dye": 3,
+        "black_wool": 6,
+        "oak_log": 1,
+        "crafting_table": 1
+      }
+    },
+    "agent_count": 1,
+    "target": "cyan_banner",
+    "number_of_target": 1,
+    "type": "techtree",
+    "max_depth": 3,
+    "depth": 2,
+    "timeout": 500,
+    "blocked_actions": {
+      "0": []
+    },
+    "missing_items": [],
+    "requires_crafting_table": true
+  },
+  "multiagent_crafting_requires_ctable_spectral_arrow_1_with_plan__depth_1_num_agents_1": {
+    "goal": "Collaborate with other agents to craft an spectral_arrow",
+    "initial_inventory": {
+      "0": {
+        "glowstone_dust": 4,
+        "flint": 1,
+        "crafting_table": 1,
+        "stick": 1,
+        "feather": 1
+      }
+    },
+    "agent_count": 1,
+    "target": "spectral_arrow",
+    "number_of_target": 1,
+    "type": "techtree",
+    "max_depth": 3,
+    "depth": 1,
+    "timeout": 500,
+    "blocked_actions": {
+      "0": []
+    },
+    "missing_items": [],
+    "requires_crafting_table": true
+  },
+  "multiagent_crafting_requires_ctable_chest_minecart_0_with_plan__depth_1_num_agents_1": {
+    "goal": "Collaborate with other agents to craft an chest_minecart",
+    "initial_inventory": {
+      "0": {
+        "oak_planks": 8,
+        "iron_ingot": 5,
+        "crafting_table": 1
+      }
+    },
+    "agent_count": 1,
+    "target": "chest_minecart",
+    "number_of_target": 1,
+    "type": "techtree",
+    "max_depth": 2,
+    "depth": 1,
+    "timeout": 500,
+    "blocked_actions": {
+      "0": []
+    },
+    "missing_items": [],
+    "requires_crafting_table": true
+  }
+}

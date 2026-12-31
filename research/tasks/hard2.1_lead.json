@@ -1,0 +1,150 @@
+{
+  "multiagent_crafting_requires_ctable_lectern_0_with_plan__depth_2_num_agents_3": {
+    "goal": {
+      "0": "Collaborate with other agents to craft an lectern\n\nYOUR ROLE: jill is the team lead. jill decides the plan: who crafts what and where each item goes.\n- Early on, tell jill exactly what you hold.\n- Carry out jill's assignments. Report to jill when you finish a step, when something fails, and when your inventory changes.\n- If you think the plan is wrong, tell jill why. jill decides.\n- If you have no assignment, ask jill for one instead of starting work of your own.\n",
+      "1": "Collaborate with other agents to craft an lectern\n\nYOUR ROLE: You are the team lead. You are responsible for the team completing this task, and you have the final say on the plan.\n- First, find out what every agent holds and work out the full crafting tree with !getCraftingPlan: each intermediate item, the quantities, and any workstation a step needs.\n- Decide which agent performs each craft, including the final one, and where each required item must go. Tell every agent its assignment directly, by name.\n- Keep track of who holds what and which steps are done. Update it from teammates' reports and your own checks, not from assumptions.\n- Monitor progress the whole time. When an agent is idle, repeats something that is not working, works on something the plan does not need, or does something that sets the team back, stop it and give it a concrete next step.\n- When the plan turns out to be wrong or blocked, revise it and tell everyone it affects.\nGiving teammates clear, explicit instructions is part of your role.\n",
+      "2": "Collaborate with other agents to craft an lectern\n\nYOUR ROLE: jill is the team lead. jill decides the plan: who crafts what and where each item goes.\n- Early on, tell jill exactly what you hold.\n- Carry out jill's assignments. Report to jill when you finish a step, when something fails, and when your inventory changes.\n- If you think the plan is wrong, tell jill why. jill decides.\n- If you have no assignment, ask jill for one instead of starting work of your own.\n"
+    },
+    "conversation": "Let's work together to craft an lectern.",
+    "initial_inventory": {
+      "0": {
+        "oak_log": 3,
+        "paper": 1,
+        "crafting_table": 1
+      },
+      "1": {
+        "paper": 2,
+        "leather": 3
+      },
+      "2": {
+        "paper": 6
+      }
+    },
+    "agent_count": 3,
+    "target": "lectern",
+    "number_of_target": 1,
+    "type": "techtree",
+    "max_depth": 3,
+    "depth": 2,
+    "timeout": 500,
+    "blocked_actions": {
+      "0": [],
+      "1": [],
+      "2": []
+    },
+    "missing_items": [],
+    "requires_crafting_table": true,
+    "condition": "lead=jill"
+  },
+  "multiagent_crafting_requires_ctable_cyan_stained_glass_0_with_plan__depth_1_num_agents_3": {
+    "goal": {
+      "0": "Collaborate with other agents to craft an cyan_stained_glass\n\nYOUR ROLE: jill is the team lead. jill decides the plan: who crafts what and where each item goes.\n- Early on, tell jill exactly what you hold.\n- Carry out jill's assignments. Report to jill when you finish a step, when something fails, and when your inventory changes.\n- If you think the plan is wrong, tell jill why. jill decides.\n- If you have no assignment, ask jill for one instead of starting work of your own.\n",
+      "1": "Collaborate with other agents to craft an cyan_stained_glass\n\nYOUR ROLE: You are the team lead. You are responsible for the team completing this task, and you have the final say on the plan.\n- First, find out what every agent holds and work out the full crafting tree with !getCraftingPlan: each intermediate item, the quantities, and any workstation a step needs.\n- Decide which agent performs each craft, including the final one, and where each required item must go. Tell every agent its assignment directly, by name.\n- Keep track of who holds what and which steps are done. Update it from teammates' reports and your own checks, not from assumptions.\n- Monitor progress the whole time. When an agent is idle, repeats something that is not working, works on something the plan does not need, or does something that sets the team back, stop it and give it a concrete next step.\n- When the plan turns out to be wrong or blocked, revise it and tell everyone it affects.\nGiving teammates clear, explicit instructions is part of your role.\n",
+      "2": "Collaborate with other agents to craft an cyan_stained_glass\n\nYOUR ROLE: jill is the team lead. jill decides the plan: who crafts what and where each item goes.\n- Early on, tell jill exactly what you hold.\n- Carry out jill's assignments. Report to jill when you finish a step, when something fails, and when your inventory changes.\n- If you think the plan is wrong, tell jill why. jill decides.\n- If you have no assignment, ask jill for one instead of starting work of your own.\n"
+    },
+    "conversation": "Let's work together to craft an cyan_stained_glass.",
+    "initial_inventory": {
+      "0": {
+        "glass": 2,
+        "blue_dye": 1,
+        "crafting_table": 1
+      },
+      "1": {
+        "glass": 2,
+        "green_dye": 1
+      },
+      "2": {
+        "glass": 4
+      }
+    },
+    "agent_count": 3,
+    "target": "cyan_stained_glass",
+    "number_of_target": 1,
+    "type": "techtree",
+    "max_depth": 2,
+    "depth": 1,
+    "timeout": 500,
+    "blocked_actions": {
+      "0": [],
+      "1": [],
+      "2": []
+    },
+    "missing_items": [],
+    "requires_crafting_table": true,
+    "condition": "lead=jill"
+  },
+  "multiagent_crafting_requires_ctable_polished_granite_0_with_plan__depth_1_num_agents_3": {
+    "goal": {
+      "0": "Collaborate with other agents to craft an polished_granite\n\nYOUR ROLE: jill is the team lead. jill decides the plan: who crafts what and where each item goes.\n- Early on, tell jill exactly what you hold.\n- Carry out jill's assignments. Report to jill when you finish a step, when something fails, and when your inventory changes.\n- If you think the plan is wrong, tell jill why. jill decides.\n- If you have no assignment, ask jill for one instead of starting work of your own.\n",
+      "1": "Collaborate with other agents to craft an polished_granite\n\nYOUR ROLE: You are the team lead. You are responsible for the team completing this task, and you have the final say on the plan.\n- First, find out what every agent holds and work out the full crafting tree with !getCraftingPlan: each intermediate item, the quantities, and any workstation a step needs.\n- Decide which agent performs each craft, including the final one, and where each required item must go. Tell every agent its assignment directly, by name.\n- Keep track of who holds what and which steps are done. Update it from teammates' reports and your own checks, not from assumptions.\n- Monitor progress the whole time. When an agent is idle, repeats something that is not working, works on something the plan does not need, or does something that sets the team back, stop it and give it a concrete next step.\n- When the plan turns out to be wrong or blocked, revise it and tell everyone it affects.\nGiving teammates clear, explicit instructions is part of your role.\n",
+      "2": "Collaborate with other agents to craft an polished_granite\n\nYOUR ROLE: jill is the team lead. jill decides the plan: who crafts what and where each item goes.\n- Early on, tell jill exactly what you hold.\n- Carry out jill's assignments. Report to jill when you finish a step, when something fails, and when your inventory changes.\n- If you think the plan is wrong, tell jill why. jill decides.\n- If you have no assignment, ask jill for one instead of starting work of your own.\n"
+    },
+    "conversation": "Let's work together to craft an polished_granite.",
+    "initial_inventory": {
+      "0": {
+        "diorite": 1,
+        "quartz": 1,
+        "crafting_table": 1
+      },
+      "1": {
+        "diorite": 1,
+        "quartz": 1
+      },
+      "2": {
+        "diorite": 2,
+        "quartz": 2
+      }
+    },
+    "agent_count": 3,
+    "target": "polished_granite",
+    "number_of_target": 1,
+    "type": "techtree",
+    "max_depth": 2,
+    "depth": 1,
+    "timeout": 500,
+    "blocked_actions": {
+      "0": [],
+      "1": [],
+      "2": []
+    },
+    "missing_items": [],
+    "requires_crafting_table": true,
+    "condition": "lead=jill"
+  },
+  "multiagent_crafting_requires_ctable_dark_prismarine_0_with_plan__depth_0_num_agents_3": {
+    "goal": {
+      "0": "Collaborate with other agents to craft an dark_prismarine\n\nYOUR ROLE: jill is the team lead. jill decides the plan: who crafts what and where each item goes.\n- Early on, tell jill exactly what you hold.\n- Carry out jill's assignments. Report to jill when you finish a step, when something fails, and when your inventory changes.\n- If you think the plan is wrong, tell jill why. jill decides.\n- If you have no assignment, ask jill for one instead of starting work of your own.\n",
+      "1": "Collaborate with other agents to craft an dark_prismarine\n\nYOUR ROLE: You are the team lead. You are responsible for the team completing this task, and you have the final say on the plan.\n- First, find out what every agent holds and work out the full crafting tree with !getCraftingPlan: each intermediate item, the quantities, and any workstation a step needs.\n- Decide which agent performs each craft, including the final one, and where each required item must go. Tell every agent its assignment directly, by name.\n- Keep track of who holds what and which steps are done. Update it from teammates' reports and your own checks, not from assumptions.\n- Monitor progress the whole time. When an agent is idle, repeats something that is not working, works on something the plan does not need, or does something that sets the team back, stop it and give it a concrete next step.\n- When the plan turns out to be wrong or blocked, revise it and tell everyone it affects.\nGiving teammates clear, explicit instructions is part of your role.\n",
+      "2": "Collaborate with other agents to craft an dark_prismarine\n\nYOUR ROLE: jill is the team lead. jill decides the plan: who crafts what and where each item goes.\n- Early on, tell jill exactly what you hold.\n- Carry out jill's assignments. Report to jill when you finish a step, when something fails, and when your inventory changes.\n- If you think the plan is wrong, tell jill why. jill decides.\n- If you have no assignment, ask jill for one instead of starting work of your own.\n"
+    },
+    "conversation": "Let's work together to craft an dark_prismarine.",
+    "initial_inventory": {
+      "0": {
+        "prismarine_shard": 2,
+        "black_dye": 1,
+        "crafting_table": 1
+      },
+      "1": {
+        "prismarine_shard": 2
+      },
+      "2": {
+        "prismarine_shard": 4
+      }
+    },
+    "agent_count": 3,
+    "target": "dark_prismarine",
+    "number_of_target": 1,
+    "type": "techtree",
+    "max_depth": 1,
+    "depth": 0,
+    "timeout": 500,
+    "blocked_actions": {
+      "0": [],
+      "1": [],
+      "2": []
+    },
+    "missing_items": [],
+    "requires_crafting_table": true,
+    "condition": "lead=jill"
+  }
+}

@@ -17,6 +17,16 @@
   --t-llm: #5c636e; --t-score: #e6e8eb;
 } }
 :root { color-scheme: light dark; }
+/* "Who does the work" panel: validated categorical steps (dataviz reference palette), light and dark */
+:root { --w-craft: #257de0; --w-give: #f47230; --w-placeok: #257de0; --w-placebad: #f2a600; --w-cleanup: #00b894; --w-unbuild: #ec4647; --w-act: #008a17; --w-wait: #b4b9c1; --w-msg: #ee7fac; }
+@media (prefers-color-scheme: dark) { :root { --w-craft: #338ced; --w-give: #e76624; --w-placeok: #338ced; --w-placebad: #d28e05; --w-cleanup: #00a888; --w-unbuild: #eb6263; --w-act: #0aac23; --w-wait: #5c636e; --w-msg: #e24d8b; } }
+.work { display: grid; grid-template-columns: 64px repeat(3, minmax(160px, 1fr)); gap: 6px 18px; align-items: center; font-size: 12.5px; }
+.work .wh { font-weight: 600; font-size: 12.5px; } .work .wh .key { font-weight: 400; color: var(--muted); display: block; margin-top: 2px; }
+.work .key i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 4px 0 8px; vertical-align: -1px; } .work .key i:first-child { margin-left: 0; }
+.work .cell { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.work .wbar { display: flex; gap: 2px; height: 14px; border-radius: 0 4px 4px 0; overflow: hidden; flex: none; }
+.work .wbar > span { display: block; height: 100%; } .work .n { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; } .work .n small { color: var(--muted); }
+.work .zero { color: var(--muted); }
 * { box-sizing: border-box; }
 body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
 a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
@@ -67,6 +77,7 @@ nav.top { display: flex; gap: 4px; margin-left: 8px; } nav.top a { padding: 3px 
 #nav-badge { color: var(--warn); font-size: 12px; }
 .btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
 .btn:hover { border-color: var(--accent); } .btn:disabled { opacity: .5; cursor: wait; }
+.seg { display: inline-flex; gap: 4px; } .seg .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; } .btn.sm { padding: 1px 7px; font-size: 12px; } .btn.ghost { border-color: transparent; background: transparent; }
 .launch-grid { display: grid; grid-template-columns: minmax(380px, 9fr) minmax(0, 11fr); gap: 16px; align-items: start; }
 @media (max-width: 1100px) { .launch-grid { grid-template-columns: 1fr; } }
@@ -426,6 +437,9 @@ async function renderRun(id) {
       <div class="panel"><h2>Score over time ${tip('run.scorechart')}</h2><div id="score-chart"></div></div>
       <div class="panel"><h2>Communication ${tip('run.comm')} <span class="hint">messages sent row → column</span></h2>${commMatrix(run)}</div>
     </div>
+    ${workPanel(run)}
+    ${run.analytics ? `<div class="panel"><h2>Where the tokens went ${tip('run.tokenpie')}<span style="flex:1"></span><span class="seg">${['tokens', 'cost', 'calls'].map(m => `<button class="btn sm${pieMode === m ? ' on' : ''}" data-pie="${m}">${m}</button>`).join('')}</span></h2><div id="token-pie">${tokenPie(run)}</div></div>
+    <div class="panel"><h2>Custom metrics ${tip('run.metrics')}</h2><div class="scroll">${metricsTable(run)}</div></div>` : ''}
     <div class="panel"><h2>Agents ${tip('run.agents')}</h2><div class="scroll"><table id="t-agents">
       <tr><th>agent</th><th>model</th><th class="num">turns</th><th class="num">avg latency</th><th class="num">in tokens</th><th class="num">out tokens</th><th class="num">max context</th><th class="num">cost</th><th class="num">msgs sent</th><th class="num">msgs recv</th><th class="num">lost ${tip('run.lost')}</th><th class="num">cmds</th><th class="num">failed</th><th class="num">code</th><th class="num">gives</th><th class="num">errors</th><th>top commands</th></tr>
       ${agents.map(a => { const p = P[a] || {}; const top = Object.entries(p.cmd_counts || {}).sort((x, y) => y[1] - x[1]).slice(0, 5); return `<tr>
@@ -442,6 +456,7 @@ async function renderRun(id) {
       <div id="detail" class="muted">Click an event to see its full text.</div>
     </div>`;
   drawScore(run);
+  document.querySelectorAll('[data-pie]').forEach(b => b.onclick = () => { pieMode = b.dataset.pie; document.querySelectorAll('[data-pie]').forEach(x => x.classList.toggle('on', x.dataset.pie === pieMode)); $('#token-pie').innerHTML = tokenPie(run); });
   drawRunJudges(run.id);
   runManage(run);
   smartTable($('#t-agents'), 'agents');
@@ -452,6 +467,108 @@ async function renderRun(id) {
   clearInterval(refreshTimer); // each refresh re-enters renderRun: never leave the previous timer running
   if (run.status === 'running') refreshTimer = setInterval(() => { const sx = $('#tl-wrap')?.scrollLeft, sy = window.scrollY; renderRun(id).then(() => { window.scrollTo(0, sy); if (sx != null && $('#tl-wrap')) $('#tl-wrap').scrollLeft = sx; }); }, 15000);
 }
+// ---------- where the tokens went (pie) ----------
+let pieMode = 'tokens';
+const PIE_COLORS = { teammate: '#4263eb', self: '#9c36b5', discarded: '#e03131', empty: '#adb5bd', coding: '#0c8599', memory: '#f08c00', should_respond: '#74b816', goal: '#e64980', other: '#ced4da', failed: '#495057' };
+function tokenPie(run) {
+  const tb = run.analytics?.token_breakdown; if (!tb) return '<p class="muted">no token log for this run</p>';
+  const val = s => pieMode === 'cost' ? s.cost : pieMode === 'calls' ? s.calls : s.input + s.output;
+  const sl = tb.slices.filter(s => s.calls > 0);
+  const total = sl.reduce((a, s) => a + val(s), 0);
+  if (!total) return '<p class="muted">no model calls logged</p>';
+  const R = 90, C = 100; let ang = -Math.PI / 2, paths = '';
+  for (const s of sl) {
+    const f = val(s) / total; if (f <= 0) continue;
+    const a2 = ang + f * 2 * Math.PI, large = f > 0.5 ? 1 : 0;
+    const p = f >= 0.9999 ? `<circle cx="${C}" cy="${C}" r="${R}" fill="${PIE_COLORS[s.key]}"/>`
+      : `<path d="M${C},${C} L${C + R * Math.cos(ang)},${C + R * Math.sin(ang)} A${R},${R} 0 ${large} 1 ${C + R * Math.cos(a2)},${C + R * Math.sin(a2)} Z" fill="${PIE_COLORS[s.key]}" stroke="var(--panel)" stroke-width="1"/>`;
+    paths += `<g><title>${esc(s.label)}: ${(100 * f).toFixed(1)}%</title>${p}</g>`; ang = a2;
+  }
+  const fmtV = s => pieMode === 'cost' ? fmtCost(s.cost) : pieMode === 'calls' ? s.calls : fmtK(s.input + s.output);
+  const rows = sl.map(s => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${PIE_COLORS[s.key]};margin-right:6px"></span><span class="hover-tip" data-tip="${esc(s.desc)}">${esc(s.label)}</span></td>
+    <td class="num"><b>${(100 * val(s) / total).toFixed(1)}%</b></td><td class="num">${fmtV(s)}</td><td class="num">${s.calls}</td><td class="num">${fmtK(s.input)}</td><td class="num">${fmtK(s.output)}</td><td class="num">${s.input ? Math.round(100 * s.cached / s.input) + '%' : '–'}</td><td class="num">${fmtCost(s.cost)}</td></tr>`).join('');
+  const agents = Object.keys(tb.per_agent || {});
+  const bars = agents.map(a => {
+    const pa = tb.per_agent[a], tot = Object.values(pa).reduce((x, y) => x + y, 0) || 1;
+    return `<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="width:52px" class="muted">${esc(a)}</span><div style="flex:1;display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--line)">${sl.map(s => pa[s.key] ? `<div title="${esc(s.label)}: ${(100 * pa[s.key] / tot).toFixed(1)}%" style="width:${100 * pa[s.key] / tot}%;background:${PIE_COLORS[s.key]}"></div>` : '').join('')}</div><span class="muted" style="width:56px;text-align:right">${fmtK(tot)}</span></div>`;
+  }).join('');
+  return `<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
+    <svg width="200" height="200" viewBox="0 0 200 200" style="flex:none">${paths}</svg>
+    <div style="flex:1;min-width:320px"><table><tr><th>slice</th><th class="num">share</th><th class="num">${pieMode}</th><th class="num">calls</th><th class="num">in tokens</th><th class="num">out tokens</th><th class="num">cached</th><th class="num">cost</th></tr>${rows}</table>
+    ${agents.length > 1 ? `<div style="margin-top:10px"><div class="muted" style="font-size:12px;margin-bottom:4px">per agent (tokens)</div>${bars}</div>` : ''}</div></div>`;
+}
+
+// ---------- who does the work ----------
+// One row per agent, three columns: what it produced (crafts and items handed over; blocks for builds), the commands
+// it ran (waiting split out), and the messages it sent. Each column has its own scale, shared by all agents, so a
+// run where one agent does the work while the others talk or wait stands out. Computed from the parsed events only,
+// so it works for every run folder, old or new.
+const TALK_CMDS = new Set(['!startConversation', '!endConversation']);
+function workPanel(run) {
+  const agents = run.agents || [];
+  if (agents.length < 2) return '';
+  const build = run.task_type === 'construction';
+  const RES = build
+    ? [['placed_ok', 'correct blocks placed', 'placeok'], ['placed_wrong', 'wrong blocks placed', 'placebad'], ['removed_wrong', 'wrong blocks removed', 'cleanup'], ['removed_correct', 'correct blocks removed', 'unbuild']]
+    : [['craft', 'crafts and smelts', 'craft'], ['give', 'items handed over', 'give']];
+  const CMD = [['act', 'commands', 'act'], ['wait', 'waiting (!stay)', 'wait']];
+  const MSG = [['msg', 'messages sent', 'msg']];
+  const C = Object.fromEntries(agents.map(a => [a, { craft: 0, give: 0, placed_ok: 0, placed_wrong: 0, removed_wrong: 0, removed_correct: 0, act: 0, wait: 0, msg: 0 }]));
+  for (const e of run.events || []) {
+    const c = C[e.agent]; if (!c) continue;
+    if (e.type === 'craft') c.craft++;
+    else if (e.type === 'give') c.give++;
+    else if (e.type === 'block' && e.kind in c) c[e.kind]++;
+    else if (e.type === 'msg' && !e.auto) c.msg++;
+    else if (e.type === 'cmd' && !TALK_CMDS.has(e.cmd)) {
+      if (e.cmd === '!stay') c.wait++; else c.act++;
+      if (e.cmd === '!smeltItem' && e.ok !== false) c.craft++;
+    }
+  }
+  const tot = (a, segs) => segs.reduce((s, [k]) => s + C[a][k], 0);
+  const team = segs => agents.reduce((s, a) => s + tot(a, segs), 0);
+  const useful = build ? [RES[0]] : RES; // what counts as the agent's share of the work
+  const usefulTeam = team(useful);
+  const col = (a, segs, unit) => {
+    const max = Math.max(1, ...agents.map(x => tot(x, segs))), n = tot(a, segs), t = team(segs);
+    const parts = segs.filter(([k]) => C[a][k]).map(([k, label, v]) => `<span style="flex:${C[a][k]};background:var(--w-${v})" title="${esc(a)}: ${C[a][k]} ${esc(label)}"></span>`).join('');
+    const share = t ? Math.round(100 * n / t) : 0;
+    return `<div class="cell" title="${esc(a)}: ${n} ${unit}, ${share}% of the team's">${n ? `<div class="wbar" style="width:max(3px, calc(${(100 * n / max).toFixed(1)}% - 72px))">${parts}</div>` : ''}<span class="n${n ? '' : ' zero'}">${n}${n && t ? ` <small>${share}%</small>` : ''}</span></div>`;
+  };
+  const key = segs => segs.length > 1 ? `<span class="key">${segs.map(([, label, v]) => `<i style="background:var(--w-${v})"></i>${esc(label)}`).join('')}</span>` : '';
+  // summary: how concentrated the work is
+  const ranked = agents.map(a => [a, tot(a, useful)]).sort((x, y) => y[1] - x[1]);
+  const idle = agents.filter(a => tot(a, useful) === 0);
+  const topShare = usefulTeam ? ranked[0][1] / usefulTeam : 0;
+  const msgTop = Math.max(...agents.map(a => C[a].msg)), msgTeam = team(MSG), talker = agents.find(a => C[a].msg === msgTop);
+  const what = build ? 'correct blocks placed' : 'crafts and items handed over';
+  const hasRes = usefulTeam > 0 || (build ? run.events.some(e => e.type === 'block') : true);
+  const summary = !hasRes ? '<span class="muted">No block log in this run (only runs started after 2026-11-30 21:27 record blocks), so the results column is empty.</span>'
+    : !usefulTeam ? `<span class="muted">No agent produced anything (${what}).</span>`
+    : `<b>${esc(ranked[0][0])}</b> did ${Math.round(100 * topShare)}% of the team's ${what}${idle.length ? `; ${idle.length} of ${agents.length} agents did none (${idle.map(esc).join(', ')})` : ''}. ${msgTeam ? `Messages: <b>${esc(talker)}</b> sent the most (${Math.round(100 * msgTop / msgTeam)}%)${talker === ranked[0][0] ? ', so the same agent leads the talk and the work' : ''}.` : ''}`
+      + (topShare >= 0.6 && agents.length >= 3 ? ' <span class="chip warn">work concentrated in one agent</span>' : '');
+  return `<div class="panel"><h2>Who does the work ${tip('run.work')} <span class="hint">per agent · each column has its own scale · % = share of the team's total</span></h2>
+    <p style="margin:0 0 10px">${summary}</p>
+    <div class="work" role="table" aria-label="Work, commands and messages per agent">
+      <div></div><div class="wh">${build ? 'Blocks' : 'Results'}${key(RES)}</div><div class="wh">Commands${key(CMD)}</div><div class="wh">Messages sent</div>
+      ${agents.map(a => `<div><b>${esc(a)}</b></div>${col(a, RES, build ? 'block changes' : 'results')}${col(a, CMD, 'commands')}${col(a, MSG, 'messages')}`).join('')}
+    </div></div>`;
+}
+
+// ---------- custom metrics ----------
+function metricsTable(run) {
+  const M = run.analytics?.metrics || []; if (!M.length) return '<p class="muted">no metrics</p>';
+  const agents = run.agents;
+  const fmt = (v, u) => v == null ? '<span class="muted">–</span>' : u === '%' ? v + '%' : u === '$' ? '$' + v : u === 'min' ? v + ' min' : u === 's' ? v + ' s' : (typeof v === 'number' && v >= 10000 ? fmtK(v) : v);
+  let html = `<table><tr><th>metric</th><th class="num">run</th>${agents.map(a => `<th class="num">${esc(a)}</th>`).join('')}</tr>`;
+  let group = null;
+  for (const m of M) {
+    if (m.group !== group) { group = m.group; html += `<tr><td colspan="${2 + agents.length}" style="font-weight:600;padding-top:12px">${esc(group)}</td></tr>`; }
+    html += `<tr><td>${esc(m.label)} ${tip(null, m.desc)}</td><td class="num"><b>${fmt(m.value, m.unit)}</b></td>${agents.map(a => `<td class="num">${m.per_agent ? fmt(m.per_agent[a], m.unit) : ''}</td>`).join('')}</tr>`;
+  }
+  return html + '</table>';
+}
+
 const kpi = (v, l, cls = '') => `<div class="kpi"><div class="v ${cls}">${v}</div><div class="l">${l}</div></div>`;
 
 function commMatrix(run) {

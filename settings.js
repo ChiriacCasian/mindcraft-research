@@ -41,6 +41,7 @@ const settings = {
     "render_bot_view": true, // show bot's view in browser at localhost:3000, 3001...
 
     "allow_insecure_coding": false, // allows newAction command and model can write/run code on your computer. enable at own risk
+    "protect_correct_blocks": false, // research condition (environment): in construction tasks, agents cannot remove blocks that match the blueprint (src/agent/blueprint_guard.js)
     "allow_vision": false, // allows vision model to interpret screenshots as inputs
     "blocked_actions" : ["!checkBlueprint", "!checkBlueprintLevel", "!getBlueprint", "!getBlueprintLevel", "!stfu"] , // commands to disable and remove from docs. Ex: ["!setMode"]
     "code_timeout_mins": 5, // minutes code is allowed to run. -1 for no timeout. Research runs: 5, so a looping !newAction returns a timeout error instead of hanging the agent for the rest of the run

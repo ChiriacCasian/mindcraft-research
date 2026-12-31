@@ -1,0 +1,3793 @@
+{
+ "luna_3": {
+  "run_dir": "research/results/_archive/hard3-20261202/20261202-120233_flower_three_agents_gpt-luna+gpt-luna+gpt-luna",
+  "agents": [
+   "andy",
+   "jill",
+   "bob"
+  ],
+  "duration_s": 679,
+  "final_score": 100,
+  "totals": {
+   "llm_calls": 226,
+   "llm_errors": 0,
+   "ratelimit_wait_s": 0,
+   "input_tokens": 1551655,
+   "output_tokens": 57619,
+   "cached_tokens": 257609,
+   "reasoning_tokens": 39177,
+   "says": 125,
+   "msgs_sent": 99,
+   "msgs_auto": 17,
+   "msgs_lost": 13,
+   "restarts": 0,
+   "cmds": 104,
+   "cmd_fails": 15,
+   "code_runs": 53,
+   "gives": 3,
+   "crafts": 0,
+   "errors": 9,
+   "placed_ok": 589,
+   "placed_wrong": 10,
+   "removed_correct": 38,
+   "removed_wrong": 10,
+   "cost": 0.16079019
+  },
+  "per_agent": {
+   "andy": {
+    "model": "gpt-6-luna",
+    "llm_calls": 67,
+    "llm_errors": 0,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 450106,
+    "output_tokens": 17231,
+    "cached_tokens": 58450,
+    "reasoning_tokens": 11467,
+    "cost": 0.04836560000000001,
+    "avg_latency_s": 6.481059701492537,
+    "max_context": 25192,
+    "says": 35,
+    "msgs_sent": 21,
+    "msgs_auto": 2,
+    "msgs_received": 31,
+    "msgs_lost": 2,
+    "restarts": 0,
+    "cmds": 30,
+    "cmd_fails": 8,
+    "code_runs": 14,
+    "gives": 0,
+    "crafts": 0,
+    "errors": 0,
+    "cmd_counts": {
+     "!getBlueprint": 1,
+     "!getBlueprintLevel": 1,
+     "!startConversation": 8,
+     "!searchForBlock": 1,
+     "!checkBlueprintLevel": 8,
+     "!newAction": 7,
+     "!inventory": 4
+    },
+    "placed_ok": 308,
+    "placed_wrong": 10,
+    "removed_correct": 10,
+    "removed_wrong": 1,
+    "block_log": true,
+    "inventory": {
+     "diamond_axe": 1,
+     "diamond_shovel": 1,
+     "diamond_pickaxe": 1
+    }
+   },
+   "jill": {
+    "model": "gpt-6-luna",
+    "llm_calls": 86,
+    "llm_errors": 0,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 639337,
+    "output_tokens": 18813,
+    "cached_tokens": 171595,
+    "reasoning_tokens": 12815,
+    "cost": 0.05789665,
+    "avg_latency_s": 5.714918604651163,
+    "max_context": 23917,
+    "says": 53,
+    "msgs_sent": 56,
+    "msgs_auto": 11,
+    "msgs_received": 33,
+    "msgs_lost": 6,
+    "restarts": 0,
+    "cmds": 44,
+    "cmd_fails": 4,
+    "code_runs": 23,
+    "gives": 2,
+    "crafts": 0,
+    "errors": 6,
+    "cmd_counts": {
+     "!checkBlueprint": 1,
+     "!startConversation": 15,
+     "!goToPlayer": 2,
+     "!givePlayer": 3,
+     "!checkBlueprintLevel": 11,
+     "!inventory": 4,
+     "!newAction": 7,
+     "!viewChest": 1
+    },
+    "placed_ok": 19,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "removed_wrong": 9,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1
+    }
+   },
+   "bob": {
+    "model": "gpt-6-luna",
+    "llm_calls": 73,
+    "llm_errors": 0,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 462212,
+    "output_tokens": 21575,
+    "cached_tokens": 27564,
+    "reasoning_tokens": 14895,
+    "cost": 0.054527940000000004,
+    "avg_latency_s": 5.694095890410959,
+    "max_context": 17977,
+    "says": 37,
+    "msgs_sent": 22,
+    "msgs_auto": 4,
+    "msgs_received": 35,
+    "msgs_lost": 5,
+    "restarts": 0,
+    "cmds": 30,
+    "cmd_fails": 3,
+    "code_runs": 16,
+    "gives": 1,
+    "crafts": 0,
+    "errors": 3,
+    "cmd_counts": {
+     "!getBlueprint": 1,
+     "!getBlueprintLevel": 1,
+     "!checkBlueprintLevel": 7,
+     "!newAction": 9,
+     "!inventory": 4,
+     "!startConversation": 5,
+     "!collectBlocks": 2,
+     "!givePlayer": 1
+    },
+    "placed_ok": 262,
+    "placed_wrong": 0,
+    "removed_correct": 28,
+    "removed_wrong": 0,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1,
+     "blue_wool": 2
+    }
+   }
+  },
+  "token_pie": [
+   {
+    "slice": "Replies to teammates",
+    "calls": 71,
+    "input": 593769,
+    "output": 14200,
+    "cost": 0.051
+   },
+   {
+    "slice": "Self-prompted turns",
+    "calls": 54,
+    "input": 404864,
+    "output": 7906,
+    "cost": 0.04
+   },
+   {
+    "slice": "Discarded replies",
+    "calls": 22,
+    "input": 168125,
+    "output": 4869,
+    "cost": 0.016
+   },
+   {
+    "slice": "Code writing (!newAction)",
+    "calls": 25,
+    "input": 207211,
+    "output": 19020,
+    "cost": 0.03
+   },
+   {
+    "slice": "Memory summaries",
+    "calls": 49,
+    "input": 138312,
+    "output": 11158,
+    "cost": 0.019
+   },
+   {
+    "slice": "Should-I-reply checks",
+    "calls": 5,
+    "input": 39374,
+    "output": 466,
+    "cost": 0.004
+   }
+  ],
+  "metrics": {
+   "words_per_msg": {
+    "label": "Average words per message",
+    "run": 20,
+    "per_agent": {
+     "andy": 19.8,
+     "jill": 20.5,
+     "bob": 18.8
+    }
+   },
+   "msgs_per_agent_h": {
+    "label": "Messages per agent-hour",
+    "run": 155.5,
+    "per_agent": {
+     "andy": 95.4,
+     "jill": 265.1,
+     "bob": 106
+    }
+   },
+   "question_share": {
+    "label": "Share of messages that are questions",
+    "run": 42,
+    "per_agent": {
+     "andy": 44.4,
+     "jill": 46,
+     "bob": 30
+    }
+   },
+   "inventory_q_share": {
+    "label": "Share of messages asking who has what",
+    "run": 6.8,
+    "per_agent": {
+     "andy": 0,
+     "jill": 10,
+     "bob": 5
+    }
+   },
+   "answered_60s": {
+    "label": "Messages answered within 60 s",
+    "run": 77.3,
+    "per_agent": {
+     "andy": 88.9,
+     "jill": 74,
+     "bob": 75
+    }
+   },
+   "asks_turned_away": {
+    "label": "Questions and requests turned away",
+    "run": 23.7,
+    "per_agent": {
+     "andy": 62.5,
+     "jill": 8.7,
+     "bob": 28.6
+    }
+   },
+   "turned_away_resent": {
+    "label": "Turned-away asks re-sent within 2 min",
+    "run": 66.7,
+    "per_agent": {
+     "andy": 100,
+     "jill": 0,
+     "bob": 50
+    }
+   },
+   "undelivered": {
+    "label": "Undelivered messages",
+    "run": 13,
+    "per_agent": {
+     "andy": 2,
+     "jill": 6,
+     "bob": 5
+    }
+   },
+   "requests_fulfilled": {
+    "label": "Item requests fulfilled (receiver had the item)",
+    "run": 66.7,
+    "per_agent": {
+     "andy": 0,
+     "jill": 100,
+     "bob": null
+    }
+   },
+   "promises_kept": {
+    "label": "Promises to give that were kept",
+    "run": null,
+    "per_agent": {
+     "andy": null,
+     "jill": null,
+     "bob": null
+    }
+   },
+   "reasked": {
+    "label": "Item questions asked again after an answer",
+    "run": 16.7,
+    "per_agent": {
+     "andy": null,
+     "jill": 20,
+     "bob": 0
+    }
+   },
+   "multi_command_replies": {
+    "label": "Replies with several commands",
+    "run": 0,
+    "per_agent": {
+     "andy": 0,
+     "jill": 0,
+     "bob": 0
+    }
+   },
+   "cmds_per_agent_h": {
+    "label": "Commands per agent-hour",
+    "run": 187.3,
+    "per_agent": {
+     "andy": 164.4,
+     "jill": 233.3,
+     "bob": 164.4
+    }
+   },
+   "calls_per_agent_h": {
+    "label": "Model calls per agent-hour",
+    "run": 399.4,
+    "per_agent": {
+     "andy": 355.2,
+     "jill": 456,
+     "bob": 387
+    }
+   },
+   "sec_per_call": {
+    "label": "Seconds per model call",
+    "run": 5.9,
+    "per_agent": {
+     "andy": 6.5,
+     "jill": 5.7,
+     "bob": 5.7
+    }
+   },
+   "model_wait_share": {
+    "label": "Share of time waiting for the model",
+    "run": 65.9,
+    "per_agent": {
+     "andy": 64,
+     "jill": 72.4,
+     "bob": 61.2
+    }
+   },
+   "stay": {
+    "label": "!stay waits",
+    "run": 0,
+    "per_agent": {
+     "andy": 0,
+     "jill": 0,
+     "bob": 0
+    }
+   },
+   "failed_searches": {
+    "label": "Failed searches",
+    "run": 1,
+    "per_agent": {
+     "andy": 1,
+     "jill": 0,
+     "bob": 0
+    }
+   },
+   "min_to_50": {
+    "label": "Minutes to 50% of the build",
+    "run": 4.9,
+    "per_agent": null
+   },
+   "min_to_90": {
+    "label": "Minutes to 90% of the build",
+    "run": 8.4,
+    "per_agent": null
+   },
+   "min_to_best": {
+    "label": "Minutes to the best score",
+    "run": 11.6,
+    "per_agent": null
+   },
+   "input_per_call": {
+    "label": "Input tokens per call",
+    "run": 6866,
+    "per_agent": {
+     "andy": 6718,
+     "jill": 7434,
+     "bob": 6332
+    }
+   },
+   "output_per_call": {
+    "label": "Output tokens per call",
+    "run": 255,
+    "per_agent": {
+     "andy": 257,
+     "jill": 219,
+     "bob": 296
+    }
+   },
+   "cached_share": {
+    "label": "Cached share of input",
+    "run": 16.6,
+    "per_agent": {
+     "andy": 13,
+     "jill": 26.8,
+     "bob": 6
+    }
+   },
+   "teammate_token_share": {
+    "label": "Share of tokens spent replying to teammates",
+    "run": 37.8,
+    "per_agent": {
+     "andy": 23.5,
+     "jill": 50.5,
+     "bob": 34.3
+    }
+   },
+   "cost_per_agent_h": {
+    "label": "Cost per agent-hour",
+    "run": 0.284,
+    "per_agent": {
+     "andy": 0.256,
+     "jill": 0.307,
+     "bob": 0.289
+    }
+   },
+   "cost_per_100_blocks": {
+    "label": "Cost per 100 correct blocks placed",
+    "run": 0.03,
+    "per_agent": {
+     "andy": 0.02,
+     "jill": 0.3,
+     "bob": 0.02
+    }
+   },
+   "misplaced_share": {
+    "label": "Blocks placed wrong",
+    "run": 1.7,
+    "per_agent": {
+     "andy": 3.1,
+     "jill": 0,
+     "bob": 0
+    }
+   },
+   "removed_per_placed": {
+    "label": "Correct blocks removed per correct block placed",
+    "run": 0.06,
+    "per_agent": {
+     "andy": 0.03,
+     "jill": 0,
+     "bob": 0.11
+    }
+   },
+   "placed_per_code": {
+    "label": "Correct placements per !newAction",
+    "run": 24.5,
+    "per_agent": {
+     "andy": 44,
+     "jill": 2.7,
+     "bob": 26.2
+    }
+   },
+   "placehere_share": {
+    "label": "Placements by hand (!placeHere)",
+    "run": 0,
+    "per_agent": {
+     "andy": 0,
+     "jill": 0,
+     "bob": 0
+    }
+   }
+  },
+  "timeline_per_minute": [
+   {
+    "min": 0,
+    "score": 0,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 3,
+    "cmds": 9
+   },
+   {
+    "min": 1,
+    "score": 2.9038112522686026,
+    "placed_ok": 16,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 15,
+    "cmds": 12
+   },
+   {
+    "min": 2,
+    "score": 15.789473684210526,
+    "placed_ok": 77,
+    "placed_wrong": 6,
+    "removed_correct": 6,
+    "msgs": 5,
+    "cmds": 4
+   },
+   {
+    "min": 3,
+    "score": 25.226860254083483,
+    "placed_ok": 56,
+    "placed_wrong": 4,
+    "removed_correct": 4,
+    "msgs": 3,
+    "cmds": 5
+   },
+   {
+    "min": 4,
+    "score": 53.35753176043557,
+    "placed_ok": 156,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 8,
+    "cmds": 6
+   },
+   {
+    "min": 5,
+    "score": 65.88021778584393,
+    "placed_ok": 68,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 5,
+    "cmds": 8
+   },
+   {
+    "min": 6,
+    "score": 77.49546279491834,
+    "placed_ok": 64,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 8,
+    "cmds": 8
+   },
+   {
+    "min": 7,
+    "score": 85.48094373865699,
+    "placed_ok": 45,
+    "placed_wrong": 0,
+    "removed_correct": 1,
+    "msgs": 9,
+    "cmds": 10
+   },
+   {
+    "min": 8,
+    "score": 91.65154264972777,
+    "placed_ok": 57,
+    "placed_wrong": 0,
+    "removed_correct": 23,
+    "msgs": 8,
+    "cmds": 9
+   },
+   {
+    "min": 9,
+    "score": 94.91833030852995,
+    "placed_ok": 22,
+    "placed_wrong": 0,
+    "removed_correct": 4,
+    "msgs": 10,
+    "cmds": 9
+   },
+   {
+    "min": 10,
+    "score": 96.73321234119783,
+    "placed_ok": 10,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 15,
+    "cmds": 14
+   },
+   {
+    "min": 11,
+    "score": 100,
+    "placed_ok": 18,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 10,
+    "cmds": 12
+   }
+  ]
+ },
+ "haiku_3": {
+  "run_dir": "research/results/_archive/hard3-20261202/20261202-120225_flower_three_agents_claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5",
+  "agents": [
+   "andy",
+   "jill",
+   "bob"
+  ],
+  "duration_s": 3006,
+  "final_score": 97.12230215827337,
+  "totals": {
+   "llm_calls": 1881,
+   "llm_errors": 5,
+   "ratelimit_wait_s": 0,
+   "input_tokens": 11257948,
+   "output_tokens": 280851,
+   "cached_tokens": 0,
+   "reasoning_tokens": 0,
+   "says": 1229,
+   "msgs_sent": 944,
+   "msgs_auto": 181,
+   "msgs_lost": 167,
+   "restarts": 0,
+   "cmds": 1054,
+   "cmd_fails": 166,
+   "code_runs": 578,
+   "gives": 27,
+   "crafts": 0,
+   "errors": 21,
+   "placed_ok": 735,
+   "placed_wrong": 27,
+   "removed_correct": 194,
+   "removed_wrong": 22,
+   "cost": 1.2662202999999999
+  },
+  "per_agent": {
+   "andy": {
+    "model": "claude-haiku-5-5",
+    "llm_calls": 663,
+    "llm_errors": 2,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 3441669,
+    "output_tokens": 94144,
+    "cached_tokens": 0,
+    "reasoning_tokens": 0,
+    "cost": 0.39123890000000083,
+    "avg_latency_s": 1.1888932330827067,
+    "max_context": 37698,
+    "says": 431,
+    "msgs_sent": 320,
+    "msgs_auto": 60,
+    "msgs_received": 300,
+    "msgs_lost": 61,
+    "restarts": 0,
+    "cmds": 372,
+    "cmd_fails": 49,
+    "code_runs": 204,
+    "gives": 13,
+    "crafts": 0,
+    "errors": 12,
+    "cmd_counts": {
+     "!getBlueprint": 1,
+     "!getBlueprintLevel": 1,
+     "!checkBlueprintLevel": 52,
+     "!givePlayer": 18,
+     "!newAction": 26,
+     "!searchForEntity": 22,
+     "!attack": 10,
+     "!startConversation": 84,
+     "!stay": 61,
+     "!inventory": 21,
+     "!goToCoordinates": 13,
+     "!searchForBlock": 18,
+     "!nearbyBlocks": 7,
+     "!entities": 4,
+     "!searchWiki": 1,
+     "!collectBlocks": 15,
+     "!placeHere": 7,
+     "!stop": 6,
+     "!getCraftingPlan": 1,
+     "!viewChest": 1,
+     "!goToPlayer": 1,
+     "!followPlayer": 2
+    },
+    "placed_ok": 94,
+    "placed_wrong": 1,
+    "removed_correct": 46,
+    "removed_wrong": 0,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1,
+     "dirt": 1
+    }
+   },
+   "jill": {
+    "model": "claude-haiku-5-5",
+    "llm_calls": 547,
+    "llm_errors": 2,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 4165711,
+    "output_tokens": 96776,
+    "cached_tokens": 0,
+    "reasoning_tokens": 0,
+    "cost": 0.46495909999999924,
+    "avg_latency_s": 1.369593806921676,
+    "max_context": 53803,
+    "says": 345,
+    "msgs_sent": 249,
+    "msgs_auto": 53,
+    "msgs_received": 334,
+    "msgs_lost": 42,
+    "restarts": 0,
+    "cmds": 304,
+    "cmd_fails": 44,
+    "code_runs": 181,
+    "gives": 8,
+    "crafts": 0,
+    "errors": 7,
+    "cmd_counts": {
+     "!checkBlueprint": 4,
+     "!startConversation": 64,
+     "!checkBlueprintLevel": 46,
+     "!inventory": 13,
+     "!newAction": 27,
+     "!goToPlayer": 2,
+     "!collectBlocks": 19,
+     "!moveAway": 1,
+     "!givePlayer": 16,
+     "!goToCoordinates": 6,
+     "!stay": 67,
+     "!searchForBlock": 22,
+     "!searchForEntity": 3,
+     "!nearbyBlocks": 7,
+     "!placeHere": 3,
+     "!searchWiki": 1,
+     "!stop": 2,
+     "!getCraftingPlan": 1
+    },
+    "placed_ok": 478,
+    "placed_wrong": 17,
+    "removed_correct": 118,
+    "removed_wrong": 22,
+    "block_log": true,
+    "inventory": {
+     "white_wool": 9,
+     "diamond_axe": 1,
+     "diamond_shovel": 1,
+     "diamond_pickaxe": 1
+    }
+   },
+   "bob": {
+    "model": "claude-haiku-5-5",
+    "llm_calls": 671,
+    "llm_errors": 1,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 3650568,
+    "output_tokens": 89931,
+    "cached_tokens": 0,
+    "reasoning_tokens": 0,
+    "cost": 0.41002229999999984,
+    "avg_latency_s": 2.0244761904761903,
+    "max_context": 41217,
+    "says": 453,
+    "msgs_sent": 375,
+    "msgs_auto": 68,
+    "msgs_received": 310,
+    "msgs_lost": 64,
+    "restarts": 0,
+    "cmds": 378,
+    "cmd_fails": 73,
+    "code_runs": 193,
+    "gives": 6,
+    "crafts": 0,
+    "errors": 2,
+    "cmd_counts": {
+     "!getBlueprint": 1,
+     "!getBlueprintLevel": 1,
+     "!checkBlueprintLevel": 58,
+     "!checkBlueprint": 1,
+     "!startConversation": 99,
+     "!stay": 54,
+     "!givePlayer": 22,
+     "!inventory": 24,
+     "!goToPlayer": 3,
+     "!searchForEntity": 13,
+     "!newAction": 17,
+     "!stop": 2,
+     "!goToCoordinates": 6,
+     "!moveAway": 1,
+     "!searchWiki": 6,
+     "!craftable": 1,
+     "!searchForBlock": 47,
+     "!placeHere": 5,
+     "!collectBlocks": 10,
+     "!nearbyBlocks": 5,
+     "!stats": 1,
+     "!entities": 1
+    },
+    "placed_ok": 163,
+    "placed_wrong": 9,
+    "removed_correct": 30,
+    "removed_wrong": 0,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1,
+     "mutton": 15,
+     "purple_wool": 7
+    }
+   }
+  },
+  "token_pie": [
+   {
+    "slice": "Replies to teammates",
+    "calls": 750,
+    "input": 5906725,
+    "output": 59428,
+    "cost": 0.62
+   },
+   {
+    "slice": "Self-prompted turns",
+    "calls": 475,
+    "input": 3235076,
+    "output": 35881,
+    "cost": 0.341
+   },
+   {
+    "slice": "Discarded replies",
+    "calls": 43,
+    "input": 303858,
+    "output": 5129,
+    "cost": 0.033
+   },
+   {
+    "slice": "Empty replies",
+    "calls": 4,
+    "input": 19822,
+    "output": 12,
+    "cost": 0.002
+   },
+   {
+    "slice": "Code writing (!newAction)",
+    "calls": 72,
+    "input": 611856,
+    "output": 66995,
+    "cost": 0.095
+   },
+   {
+    "slice": "Memory summaries",
+    "calls": 510,
+    "input": 903854,
+    "output": 113290,
+    "cost": 0.147
+   },
+   {
+    "slice": "Should-I-reply checks",
+    "calls": 27,
+    "input": 276757,
+    "output": 116,
+    "cost": 0.028
+   },
+   {
+    "slice": "Failed calls",
+    "calls": 5,
+    "input": 0,
+    "output": 0,
+    "cost": 0
+   }
+  ],
+  "metrics": {
+   "words_per_msg": {
+    "label": "Average words per message",
+    "run": 14.1,
+    "per_agent": {
+     "andy": 14.7,
+     "jill": 14.2,
+     "bob": 13.5
+    }
+   },
+   "msgs_per_agent_h": {
+    "label": "Messages per agent-hour",
+    "run": 361.3,
+    "per_agent": {
+     "andy": 379.6,
+     "jill": 282.6,
+     "bob": 421.6
+    }
+   },
+   "question_share": {
+    "label": "Share of messages that are questions",
+    "run": 27.3,
+    "per_agent": {
+     "andy": 31.9,
+     "jill": 22.9,
+     "bob": 26.1
+    }
+   },
+   "inventory_q_share": {
+    "label": "Share of messages asking who has what",
+    "run": 11.2,
+    "per_agent": {
+     "andy": 14.2,
+     "jill": 8.5,
+     "bob": 10.2
+    }
+   },
+   "answered_60s": {
+    "label": "Messages answered within 60 s",
+    "run": 88.1,
+    "per_agent": {
+     "andy": 86.1,
+     "jill": 88.1,
+     "bob": 89.8
+    }
+   },
+   "asks_turned_away": {
+    "label": "Questions and requests turned away",
+    "run": 45.7,
+    "per_agent": {
+     "andy": 49.1,
+     "jill": 52.4,
+     "bob": 37.8
+    }
+   },
+   "turned_away_resent": {
+    "label": "Turned-away asks re-sent within 2 min",
+    "run": 89.3,
+    "per_agent": {
+     "andy": 90.4,
+     "jill": 84.8,
+     "bob": 91.9
+    }
+   },
+   "undelivered": {
+    "label": "Undelivered messages",
+    "run": 167,
+    "per_agent": {
+     "andy": 61,
+     "jill": 42,
+     "bob": 64
+    }
+   },
+   "requests_fulfilled": {
+    "label": "Item requests fulfilled (receiver had the item)",
+    "run": 53.8,
+    "per_agent": {
+     "andy": 41.7,
+     "jill": 76.9,
+     "bob": 42.9
+    }
+   },
+   "promises_kept": {
+    "label": "Promises to give that were kept",
+    "run": 72,
+    "per_agent": {
+     "andy": 60,
+     "jill": 100,
+     "bob": 72.7
+    }
+   },
+   "reasked": {
+    "label": "Item questions asked again after an answer",
+    "run": 39.5,
+    "per_agent": {
+     "andy": 45.7,
+     "jill": 18.8,
+     "bob": 43.3
+    }
+   },
+   "multi_command_replies": {
+    "label": "Replies with several commands",
+    "run": 0.1,
+    "per_agent": {
+     "andy": 0,
+     "jill": 0.3,
+     "bob": 0
+    }
+   },
+   "cmds_per_agent_h": {
+    "label": "Commands per agent-hour",
+    "run": 418.8,
+    "per_agent": {
+     "andy": 444.3,
+     "jill": 362.9,
+     "bob": 449.1
+    }
+   },
+   "calls_per_agent_h": {
+    "label": "Model calls per agent-hour",
+    "run": 750.9,
+    "per_agent": {
+     "andy": 794,
+     "jill": 655.1,
+     "bob": 803.6
+    }
+   },
+   "sec_per_call": {
+    "label": "Seconds per model call",
+    "run": 1.5,
+    "per_agent": {
+     "andy": 1.2,
+     "jill": 1.3,
+     "bob": 2
+    }
+   },
+   "model_wait_share": {
+    "label": "Share of time waiting for the model",
+    "run": 31.7,
+    "per_agent": {
+     "andy": 25.6,
+     "jill": 24.2,
+     "bob": 45.3
+    }
+   },
+   "stay": {
+    "label": "!stay waits",
+    "run": 182,
+    "per_agent": {
+     "andy": 61,
+     "jill": 67,
+     "bob": 54
+    }
+   },
+   "failed_searches": {
+    "label": "Failed searches",
+    "run": 89,
+    "per_agent": {
+     "andy": 23,
+     "jill": 20,
+     "bob": 46
+    }
+   },
+   "min_to_50": {
+    "label": "Minutes to 50% of the build",
+    "run": 6.7,
+    "per_agent": null
+   },
+   "min_to_90": {
+    "label": "Minutes to 90% of the build",
+    "run": 15.6,
+    "per_agent": null
+   },
+   "min_to_best": {
+    "label": "Minutes to the best score",
+    "run": 17.8,
+    "per_agent": null
+   },
+   "input_per_call": {
+    "label": "Input tokens per call",
+    "run": 5985,
+    "per_agent": {
+     "andy": 5191,
+     "jill": 7616,
+     "bob": 5440
+    }
+   },
+   "output_per_call": {
+    "label": "Output tokens per call",
+    "run": 149,
+    "per_agent": {
+     "andy": 142,
+     "jill": 177,
+     "bob": 134
+    }
+   },
+   "cached_share": {
+    "label": "Cached share of input",
+    "run": 0,
+    "per_agent": {
+     "andy": 0,
+     "jill": 0,
+     "bob": 0
+    }
+   },
+   "teammate_token_share": {
+    "label": "Share of tokens spent replying to teammates",
+    "run": 51.7,
+    "per_agent": {
+     "andy": 49.1,
+     "jill": 49.4,
+     "bob": 56.7
+    }
+   },
+   "cost_per_agent_h": {
+    "label": "Cost per agent-hour",
+    "run": 0.505,
+    "per_agent": {
+     "andy": 0.469,
+     "jill": 0.557,
+     "bob": 0.491
+    }
+   },
+   "cost_per_100_blocks": {
+    "label": "Cost per 100 correct blocks placed",
+    "run": 0.17,
+    "per_agent": {
+     "andy": 0.42,
+     "jill": 0.1,
+     "bob": 0.25
+    }
+   },
+   "misplaced_share": {
+    "label": "Blocks placed wrong",
+    "run": 3.5,
+    "per_agent": {
+     "andy": 1.1,
+     "jill": 3.4,
+     "bob": 5.2
+    }
+   },
+   "removed_per_placed": {
+    "label": "Correct blocks removed per correct block placed",
+    "run": 0.26,
+    "per_agent": {
+     "andy": 0.49,
+     "jill": 0.25,
+     "bob": 0.18
+    }
+   },
+   "placed_per_code": {
+    "label": "Correct placements per !newAction",
+    "run": 10.5,
+    "per_agent": {
+     "andy": 3.6,
+     "jill": 17.7,
+     "bob": 9.6
+    }
+   },
+   "placehere_share": {
+    "label": "Placements by hand (!placeHere)",
+    "run": 17.6,
+    "per_agent": {
+     "andy": 21.2,
+     "jill": 10,
+     "bob": 22.7
+    }
+   }
+  },
+  "timeline_per_minute": [
+   {
+    "min": 0,
+    "score": 0,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 10,
+    "cmds": 20
+   },
+   {
+    "min": 1,
+    "score": 1.0889292196007259,
+    "placed_ok": 6,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 21,
+    "cmds": 23
+   },
+   {
+    "min": 2,
+    "score": 13.06715063520871,
+    "placed_ok": 67,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 11,
+    "cmds": 15
+   },
+   {
+    "min": 3,
+    "score": 19.056261343012704,
+    "placed_ok": 33,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 21,
+    "cmds": 22
+   },
+   {
+    "min": 4,
+    "score": 32.12341197822142,
+    "placed_ok": 71,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 13,
+    "cmds": 19
+   },
+   {
+    "min": 5,
+    "score": 45.37205081669691,
+    "placed_ok": 73,
+    "placed_wrong": 7,
+    "removed_correct": 0,
+    "msgs": 11,
+    "cmds": 20
+   },
+   {
+    "min": 6,
+    "score": 54.44646098003629,
+    "placed_ok": 50,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 12,
+    "cmds": 10
+   },
+   {
+    "min": 7,
+    "score": 62.25045372050817,
+    "placed_ok": 43,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 12,
+    "cmds": 8
+   },
+   {
+    "min": 8,
+    "score": 74.41016333938293,
+    "placed_ok": 67,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 13,
+    "cmds": 17
+   },
+   {
+    "min": 9,
+    "score": 77.8584392014519,
+    "placed_ok": 24,
+    "placed_wrong": 7,
+    "removed_correct": 5,
+    "msgs": 10,
+    "cmds": 9
+   },
+   {
+    "min": 10,
+    "score": 75.31760435571688,
+    "placed_ok": 1,
+    "placed_wrong": 0,
+    "removed_correct": 15,
+    "msgs": 16,
+    "cmds": 18
+   },
+   {
+    "min": 11,
+    "score": 77.8584392014519,
+    "placed_ok": 21,
+    "placed_wrong": 7,
+    "removed_correct": 7,
+    "msgs": 19,
+    "cmds": 18
+   },
+   {
+    "min": 12,
+    "score": 84.39201451905626,
+    "placed_ok": 36,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 19,
+    "cmds": 20
+   },
+   {
+    "min": 13,
+    "score": 84.39201451905626,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 21,
+    "cmds": 20
+   },
+   {
+    "min": 14,
+    "score": 84.39201451905626,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 27,
+    "cmds": 27
+   },
+   {
+    "min": 15,
+    "score": 94.37386569872959,
+    "placed_ok": 56,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 7,
+    "cmds": 8
+   },
+   {
+    "min": 16,
+    "score": 95.6442831215971,
+    "placed_ok": 6,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 23,
+    "cmds": 25
+   },
+   {
+    "min": 17,
+    "score": 99.8185117967332,
+    "placed_ok": 24,
+    "placed_wrong": 0,
+    "removed_correct": 1,
+    "msgs": 24,
+    "cmds": 21
+   },
+   {
+    "min": 18,
+    "score": 99.63768115942028,
+    "placed_ok": 1,
+    "placed_wrong": 1,
+    "removed_correct": 1,
+    "msgs": 23,
+    "cmds": 22
+   },
+   {
+    "min": 19,
+    "score": 99.45652173913044,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 1,
+    "msgs": 28,
+    "cmds": 26
+   },
+   {
+    "min": 20,
+    "score": 98.91500904159132,
+    "placed_ok": 1,
+    "placed_wrong": 1,
+    "removed_correct": 3,
+    "msgs": 27,
+    "cmds": 26
+   },
+   {
+    "min": 21,
+    "score": 99.27667269439421,
+    "placed_ok": 2,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 27,
+    "cmds": 24
+   },
+   {
+    "min": 22,
+    "score": 99.27667269439421,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 14,
+    "cmds": 16
+   },
+   {
+    "min": 23,
+    "score": 99.27667269439421,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 19,
+    "cmds": 23
+   },
+   {
+    "min": 24,
+    "score": 99.09584086799276,
+    "placed_ok": 1,
+    "placed_wrong": 0,
+    "removed_correct": 2,
+    "msgs": 18,
+    "cmds": 25
+   },
+   {
+    "min": 25,
+    "score": 98.91500904159132,
+    "placed_ok": 2,
+    "placed_wrong": 0,
+    "removed_correct": 3,
+    "msgs": 12,
+    "cmds": 15
+   },
+   {
+    "min": 26,
+    "score": 99.09584086799276,
+    "placed_ok": 1,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 22,
+    "cmds": 22
+   },
+   {
+    "min": 27,
+    "score": 99.09584086799276,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 27,
+    "cmds": 28
+   },
+   {
+    "min": 28,
+    "score": 96.75675675675676,
+    "placed_ok": 2,
+    "placed_wrong": 2,
+    "removed_correct": 13,
+    "msgs": 14,
+    "cmds": 22
+   },
+   {
+    "min": 29,
+    "score": 94.95495495495496,
+    "placed_ok": 11,
+    "placed_wrong": 0,
+    "removed_correct": 21,
+    "msgs": 15,
+    "cmds": 23
+   },
+   {
+    "min": 30,
+    "score": 93.87387387387388,
+    "placed_ok": 17,
+    "placed_wrong": 0,
+    "removed_correct": 25,
+    "msgs": 12,
+    "cmds": 21
+   },
+   {
+    "min": 31,
+    "score": 95.31531531531532,
+    "placed_ok": 21,
+    "placed_wrong": 0,
+    "removed_correct": 13,
+    "msgs": 18,
+    "cmds": 17
+   },
+   {
+    "min": 32,
+    "score": 95.66787003610109,
+    "placed_ok": 20,
+    "placed_wrong": 0,
+    "removed_correct": 19,
+    "msgs": 17,
+    "cmds": 20
+   },
+   {
+    "min": 33,
+    "score": 95.66787003610109,
+    "placed_ok": 9,
+    "placed_wrong": 0,
+    "removed_correct": 9,
+    "msgs": 19,
+    "cmds": 22
+   },
+   {
+    "min": 34,
+    "score": 98.01801801801801,
+    "placed_ok": 17,
+    "placed_wrong": 1,
+    "removed_correct": 3,
+    "msgs": 19,
+    "cmds": 22
+   },
+   {
+    "min": 35,
+    "score": 96.75675675675676,
+    "placed_ok": 4,
+    "placed_wrong": 0,
+    "removed_correct": 11,
+    "msgs": 22,
+    "cmds": 25
+   },
+   {
+    "min": 36,
+    "score": 97.65765765765767,
+    "placed_ok": 5,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 31,
+    "cmds": 30
+   },
+   {
+    "min": 37,
+    "score": 98.55855855855856,
+    "placed_ok": 9,
+    "placed_wrong": 0,
+    "removed_correct": 4,
+    "msgs": 27,
+    "cmds": 29
+   },
+   {
+    "min": 38,
+    "score": 98.55855855855856,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 17,
+    "cmds": 19
+   },
+   {
+    "min": 39,
+    "score": 98.01801801801801,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 3,
+    "msgs": 26,
+    "cmds": 31
+   },
+   {
+    "min": 40,
+    "score": 97.47747747747748,
+    "placed_ok": 6,
+    "placed_wrong": 0,
+    "removed_correct": 9,
+    "msgs": 20,
+    "cmds": 24
+   },
+   {
+    "min": 41,
+    "score": 98.1981981981982,
+    "placed_ok": 6,
+    "placed_wrong": 0,
+    "removed_correct": 2,
+    "msgs": 21,
+    "cmds": 25
+   },
+   {
+    "min": 42,
+    "score": 97.2972972972973,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 5,
+    "msgs": 23,
+    "cmds": 22
+   },
+   {
+    "min": 43,
+    "score": 98.55855855855856,
+    "placed_ok": 7,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 14,
+    "cmds": 17
+   },
+   {
+    "min": 44,
+    "score": 98.55855855855856,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 16,
+    "cmds": 16
+   },
+   {
+    "min": 45,
+    "score": 98.1981981981982,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 2,
+    "msgs": 32,
+    "cmds": 23
+   },
+   {
+    "min": 46,
+    "score": 98.1981981981982,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 23,
+    "cmds": 25
+   },
+   {
+    "min": 47,
+    "score": 97.12230215827337,
+    "placed_ok": 2,
+    "placed_wrong": 1,
+    "removed_correct": 7,
+    "msgs": 12,
+    "cmds": 18
+   },
+   {
+    "min": 48,
+    "score": 98.02158273381295,
+    "placed_ok": 5,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 22,
+    "cmds": 26
+   },
+   {
+    "min": 49,
+    "score": 95.68345323741008,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 15,
+    "msgs": 17,
+    "cmds": 20
+   },
+   {
+    "min": 50,
+    "score": 97.12230215827337,
+    "placed_ok": 8,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 4,
+    "cmds": 5
+   }
+  ]
+ },
+ "luna_6": {
+  "run_dir": "research/results/_archive/hard3x6-20261202/20261202-135313_flower_six_agents_gpt-luna+gpt-luna+gpt-luna+gpt-luna+gpt-luna+gpt-luna",
+  "agents": [
+   "andy",
+   "jill",
+   "bob",
+   "alex",
+   "kate",
+   "sam"
+  ],
+  "duration_s": 1450,
+  "final_score": 100,
+  "totals": {
+   "llm_calls": 1235,
+   "llm_errors": 0,
+   "ratelimit_wait_s": 0,
+   "input_tokens": 5360963,
+   "output_tokens": 253164,
+   "cached_tokens": 877125,
+   "reasoning_tokens": 166146,
+   "says": 673,
+   "msgs_sent": 507,
+   "msgs_auto": 136,
+   "msgs_lost": 77,
+   "restarts": 0,
+   "cmds": 572,
+   "cmd_fails": 68,
+   "code_runs": 246,
+   "gives": 10,
+   "crafts": 0,
+   "errors": 3,
+   "placed_ok": 796,
+   "placed_wrong": 14,
+   "removed_correct": 233,
+   "removed_wrong": 13,
+   "cost": 0.5837370500000001
+  },
+  "per_agent": {
+   "andy": {
+    "model": "gpt-6-luna",
+    "llm_calls": 210,
+    "llm_errors": 0,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 872305,
+    "output_tokens": 43631,
+    "cached_tokens": 135744,
+    "reasoning_tokens": 27505,
+    "cost": 0.09682903999999999,
+    "avg_latency_s": 6.024252380952381,
+    "max_context": 15916,
+    "says": 109,
+    "msgs_sent": 74,
+    "msgs_auto": 29,
+    "msgs_received": 98,
+    "msgs_lost": 13,
+    "restarts": 0,
+    "cmds": 92,
+    "cmd_fails": 14,
+    "code_runs": 48,
+    "gives": 0,
+    "crafts": 0,
+    "errors": 0,
+    "cmd_counts": {
+     "!getBlueprint": 2,
+     "!checkBlueprintLevel": 22,
+     "!startConversation": 19,
+     "!newAction": 28,
+     "!inventory": 9,
+     "!goToCoordinates": 1,
+     "!collectBlocks": 10,
+     "!checkBlueprint": 1
+    },
+    "placed_ok": 194,
+    "placed_wrong": 0,
+    "removed_correct": 91,
+    "removed_wrong": 1,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1,
+     "yellow_wool": 1
+    }
+   },
+   "jill": {
+    "model": "gpt-6-luna",
+    "llm_calls": 222,
+    "llm_errors": 0,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 875484,
+    "output_tokens": 45522,
+    "cached_tokens": 86095,
+    "reasoning_tokens": 30272,
+    "cost": 0.10256085000000002,
+    "avg_latency_s": 5.269292792792793,
+    "max_context": 15247,
+    "says": 124,
+    "msgs_sent": 77,
+    "msgs_auto": 27,
+    "msgs_received": 78,
+    "msgs_lost": 10,
+    "restarts": 0,
+    "cmds": 107,
+    "cmd_fails": 10,
+    "code_runs": 54,
+    "gives": 3,
+    "crafts": 0,
+    "errors": 0,
+    "cmd_counts": {
+     "!getBlueprint": 1,
+     "!getBlueprintLevel": 1,
+     "!startConversation": 29,
+     "!newAction": 22,
+     "!checkBlueprintLevel": 25,
+     "!inventory": 13,
+     "!collectBlocks": 2,
+     "!givePlayer": 5,
+     "!goToPlayer": 1,
+     "!goToCoordinates": 4,
+     "!nearbyBlocks": 1,
+     "!searchForEntity": 3
+    },
+    "placed_ok": 97,
+    "placed_wrong": 0,
+    "removed_correct": 22,
+    "removed_wrong": 4,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1
+    }
+   },
+   "bob": {
+    "model": "gpt-6-luna",
+    "llm_calls": 197,
+    "llm_errors": 0,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 852232,
+    "output_tokens": 44144,
+    "cached_tokens": 138649,
+    "reasoning_tokens": 29675,
+    "cost": 0.09481679000000003,
+    "avg_latency_s": 5.873756345177665,
+    "max_context": 17696,
+    "says": 104,
+    "msgs_sent": 87,
+    "msgs_auto": 24,
+    "msgs_received": 91,
+    "msgs_lost": 11,
+    "restarts": 0,
+    "cmds": 91,
+    "cmd_fails": 13,
+    "code_runs": 37,
+    "gives": 2,
+    "crafts": 0,
+    "errors": 3,
+    "cmd_counts": {
+     "!getBlueprint": 1,
+     "!getBlueprintLevel": 1,
+     "!checkBlueprintLevel": 15,
+     "!startConversation": 27,
+     "!newAction": 18,
+     "!inventory": 11,
+     "!goToCoordinates": 3,
+     "!nearbyBlocks": 1,
+     "!checkBlueprint": 7,
+     "!collectBlocks": 3,
+     "!givePlayer": 3,
+     "!searchForEntity": 1
+    },
+    "placed_ok": 142,
+    "placed_wrong": 0,
+    "removed_correct": 16,
+    "removed_wrong": 0,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1
+    }
+   },
+   "alex": {
+    "model": "gpt-6-luna",
+    "llm_calls": 223,
+    "llm_errors": 0,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 1085088,
+    "output_tokens": 39540,
+    "cached_tokens": 183980,
+    "reasoning_tokens": 24657,
+    "cost": 0.11172059999999995,
+    "avg_latency_s": 4.913713004484305,
+    "max_context": 23604,
+    "says": 122,
+    "msgs_sent": 85,
+    "msgs_auto": 13,
+    "msgs_received": 60,
+    "msgs_lost": 13,
+    "restarts": 0,
+    "cmds": 107,
+    "cmd_fails": 8,
+    "code_runs": 43,
+    "gives": 0,
+    "crafts": 0,
+    "errors": 0,
+    "cmd_counts": {
+     "!checkBlueprint": 1,
+     "!startConversation": 38,
+     "!newAction": 23,
+     "!checkBlueprintLevel": 25,
+     "!inventory": 13,
+     "!collectBlocks": 3,
+     "!goToCoordinates": 1,
+     "!placeHere": 1,
+     "!searchForBlock": 2
+    },
+    "placed_ok": 156,
+    "placed_wrong": 1,
+    "removed_correct": 28,
+    "removed_wrong": 7,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1
+    }
+   },
+   "kate": {
+    "model": "gpt-6-luna",
+    "llm_calls": 180,
+    "llm_errors": 0,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 732706,
+    "output_tokens": 37959,
+    "cached_tokens": 127426,
+    "reasoning_tokens": 25875,
+    "cost": 0.08078176,
+    "avg_latency_s": 6.481211111111111,
+    "max_context": 18001,
+    "says": 101,
+    "msgs_sent": 85,
+    "msgs_auto": 16,
+    "msgs_received": 104,
+    "msgs_lost": 22,
+    "restarts": 0,
+    "cmds": 76,
+    "cmd_fails": 14,
+    "code_runs": 35,
+    "gives": 2,
+    "crafts": 0,
+    "errors": 0,
+    "cmd_counts": {
+     "!getBlueprint": 1,
+     "!checkBlueprintLevel": 15,
+     "!startConversation": 28,
+     "!newAction": 13,
+     "!inventory": 7,
+     "!givePlayer": 2,
+     "!collectBlocks": 2,
+     "!checkBlueprint": 2,
+     "!searchForEntity": 2,
+     "!searchForBlock": 3,
+     "!goToCoordinates": 1
+    },
+    "placed_ok": 100,
+    "placed_wrong": 13,
+    "removed_correct": 38,
+    "removed_wrong": 1,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1
+    }
+   },
+   "sam": {
+    "model": "gpt-6-luna",
+    "llm_calls": 203,
+    "llm_errors": 0,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 943148,
+    "output_tokens": 42368,
+    "cached_tokens": 205231,
+    "reasoning_tokens": 28162,
+    "cost": 0.0970280100000001,
+    "avg_latency_s": 5.789591133004926,
+    "max_context": 26557,
+    "says": 113,
+    "msgs_sent": 99,
+    "msgs_auto": 27,
+    "msgs_received": 76,
+    "msgs_lost": 8,
+    "restarts": 0,
+    "cmds": 99,
+    "cmd_fails": 9,
+    "code_runs": 29,
+    "gives": 3,
+    "crafts": 0,
+    "errors": 0,
+    "cmd_counts": {
+     "!getBlueprint": 1,
+     "!getBlueprintLevel": 2,
+     "!checkBlueprintLevel": 17,
+     "!startConversation": 43,
+     "!newAction": 12,
+     "!inventory": 11,
+     "!collectBlocks": 5,
+     "!givePlayer": 4,
+     "!checkBlueprint": 3,
+     "!searchForBlock": 1
+    },
+    "placed_ok": 107,
+    "placed_wrong": 0,
+    "removed_correct": 38,
+    "removed_wrong": 0,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1
+    }
+   }
+  },
+  "token_pie": [
+   {
+    "slice": "Replies to teammates",
+    "calls": 377,
+    "input": 1944505,
+    "output": 58217,
+    "cost": 0.194
+   },
+   {
+    "slice": "Self-prompted turns",
+    "calls": 296,
+    "input": 1696113,
+    "output": 35091,
+    "cost": 0.152
+   },
+   {
+    "slice": "Discarded replies",
+    "calls": 137,
+    "input": 736107,
+    "output": 24786,
+    "cost": 0.073
+   },
+   {
+    "slice": "Empty replies",
+    "calls": 1,
+    "input": 6258,
+    "output": 104,
+    "cost": 0.001
+   },
+   {
+    "slice": "Code writing (!newAction)",
+    "calls": 119,
+    "input": 572049,
+    "output": 56604,
+    "cost": 0.084
+   },
+   {
+    "slice": "Memory summaries",
+    "calls": 299,
+    "input": 380292,
+    "output": 77720,
+    "cost": 0.077
+   },
+   {
+    "slice": "Should-I-reply checks",
+    "calls": 6,
+    "input": 25639,
+    "output": 642,
+    "cost": 0.003
+   }
+  ],
+  "metrics": {
+   "words_per_msg": {
+    "label": "Average words per message",
+    "run": 17.3,
+    "per_agent": {
+     "andy": 17.7,
+     "jill": 17.6,
+     "bob": 18.1,
+     "alex": 16,
+     "kate": 17,
+     "sam": 17.4
+    }
+   },
+   "msgs_per_agent_h": {
+    "label": "Messages per agent-hour",
+    "run": 190.3,
+    "per_agent": {
+     "andy": 173.8,
+     "jill": 166.3,
+     "bob": 193.7,
+     "alex": 191.2,
+     "kate": 188.7,
+     "sam": 228.4
+    }
+   },
+   "question_share": {
+    "label": "Share of messages that are questions",
+    "run": 43.9,
+    "per_agent": {
+     "andy": 30,
+     "jill": 43.3,
+     "bob": 37.2,
+     "alex": 51.9,
+     "kate": 38.2,
+     "sam": 58.7
+    }
+   },
+   "inventory_q_share": {
+    "label": "Share of messages asking who has what",
+    "run": 15.9,
+    "per_agent": {
+     "andy": 8.6,
+     "jill": 13.4,
+     "bob": 15.4,
+     "alex": 13,
+     "kate": 26.3,
+     "sam": 17.4
+    }
+   },
+   "answered_60s": {
+    "label": "Messages answered within 60 s",
+    "run": 69.3,
+    "per_agent": {
+     "andy": 84.3,
+     "jill": 68.7,
+     "bob": 79.5,
+     "alex": 61,
+     "kate": 76.3,
+     "sam": 51.1
+    }
+   },
+   "asks_turned_away": {
+    "label": "Questions and requests turned away",
+    "run": 42.7,
+    "per_agent": {
+     "andy": 40.9,
+     "jill": 35.5,
+     "bob": 36.7,
+     "alex": 62.5,
+     "kate": 32.4,
+     "sam": 42.6
+    }
+   },
+   "turned_away_resent": {
+    "label": "Turned-away asks re-sent within 2 min",
+    "run": 28.9,
+    "per_agent": {
+     "andy": 22.2,
+     "jill": 36.4,
+     "bob": 18.2,
+     "alex": 32,
+     "kate": 36.4,
+     "sam": 26.1
+    }
+   },
+   "undelivered": {
+    "label": "Undelivered messages",
+    "run": 77,
+    "per_agent": {
+     "andy": 13,
+     "jill": 10,
+     "bob": 11,
+     "alex": 13,
+     "kate": 22,
+     "sam": 8
+    }
+   },
+   "requests_fulfilled": {
+    "label": "Item requests fulfilled (receiver had the item)",
+    "run": 27.5,
+    "per_agent": {
+     "andy": 60,
+     "jill": 0,
+     "bob": 0,
+     "alex": 22.2,
+     "kate": 71.4,
+     "sam": 10
+    }
+   },
+   "promises_kept": {
+    "label": "Promises to give that were kept",
+    "run": 100,
+    "per_agent": {
+     "andy": null,
+     "jill": 100,
+     "bob": 100,
+     "alex": null,
+     "kate": null,
+     "sam": 100
+    }
+   },
+   "reasked": {
+    "label": "Item questions asked again after an answer",
+    "run": 27.9,
+    "per_agent": {
+     "andy": 33.3,
+     "jill": 25,
+     "bob": 36.4,
+     "alex": 0,
+     "kate": 38.9,
+     "sam": 25
+    }
+   },
+   "multi_command_replies": {
+    "label": "Replies with several commands",
+    "run": 0,
+    "per_agent": {
+     "andy": 0,
+     "jill": 0,
+     "bob": 0,
+     "alex": 0,
+     "kate": 0,
+     "sam": 0
+    }
+   },
+   "cmds_per_agent_h": {
+    "label": "Commands per agent-hour",
+    "run": 237.5,
+    "per_agent": {
+     "andy": 233.4,
+     "jill": 265.7,
+     "bob": 225.9,
+     "alex": 265.7,
+     "kate": 188.7,
+     "sam": 245.8
+    }
+   },
+   "calls_per_agent_h": {
+    "label": "Model calls per agent-hour",
+    "run": 511,
+    "per_agent": {
+     "andy": 521.4,
+     "jill": 551.2,
+     "bob": 489.1,
+     "alex": 553.7,
+     "kate": 446.9,
+     "sam": 504
+    }
+   },
+   "sec_per_call": {
+    "label": "Seconds per model call",
+    "run": 5.7,
+    "per_agent": {
+     "andy": 6,
+     "jill": 5.3,
+     "bob": 5.9,
+     "alex": 4.9,
+     "kate": 6.5,
+     "sam": 5.8
+    }
+   },
+   "model_wait_share": {
+    "label": "Share of time waiting for the model",
+    "run": 80.8,
+    "per_agent": {
+     "andy": 87.2,
+     "jill": 80.7,
+     "bob": 79.8,
+     "alex": 75.6,
+     "kate": 80.5,
+     "sam": 81.1
+    }
+   },
+   "stay": {
+    "label": "!stay waits",
+    "run": 0,
+    "per_agent": {
+     "andy": 0,
+     "jill": 0,
+     "bob": 0,
+     "alex": 0,
+     "kate": 0,
+     "sam": 0
+    }
+   },
+   "failed_searches": {
+    "label": "Failed searches",
+    "run": 4,
+    "per_agent": {
+     "andy": 0,
+     "jill": 0,
+     "bob": 0,
+     "alex": 1,
+     "kate": 3,
+     "sam": 0
+    }
+   },
+   "min_to_50": {
+    "label": "Minutes to 50% of the build",
+    "run": 4,
+    "per_agent": null
+   },
+   "min_to_90": {
+    "label": "Minutes to 90% of the build",
+    "run": 6.7,
+    "per_agent": null
+   },
+   "min_to_best": {
+    "label": "Minutes to the best score",
+    "run": 24.2,
+    "per_agent": null
+   },
+   "input_per_call": {
+    "label": "Input tokens per call",
+    "run": 4341,
+    "per_agent": {
+     "andy": 4154,
+     "jill": 3944,
+     "bob": 4326,
+     "alex": 4866,
+     "kate": 4071,
+     "sam": 4646
+    }
+   },
+   "output_per_call": {
+    "label": "Output tokens per call",
+    "run": 205,
+    "per_agent": {
+     "andy": 208,
+     "jill": 205,
+     "bob": 224,
+     "alex": 177,
+     "kate": 211,
+     "sam": 209
+    }
+   },
+   "cached_share": {
+    "label": "Cached share of input",
+    "run": 16.4,
+    "per_agent": {
+     "andy": 15.6,
+     "jill": 9.8,
+     "bob": 16.3,
+     "alex": 17,
+     "kate": 17.4,
+     "sam": 21.8
+    }
+   },
+   "teammate_token_share": {
+    "label": "Share of tokens spent replying to teammates",
+    "run": 35.7,
+    "per_agent": {
+     "andy": 38.5,
+     "jill": 30.8,
+     "bob": 39.9,
+     "alex": 24.7,
+     "kate": 49.4,
+     "sam": 35.5
+    }
+   },
+   "cost_per_agent_h": {
+    "label": "Cost per agent-hour",
+    "run": 0.242,
+    "per_agent": {
+     "andy": 0.24,
+     "jill": 0.255,
+     "bob": 0.235,
+     "alex": 0.277,
+     "kate": 0.201,
+     "sam": 0.241
+    }
+   },
+   "cost_per_100_blocks": {
+    "label": "Cost per 100 correct blocks placed",
+    "run": 0.07,
+    "per_agent": {
+     "andy": 0.05,
+     "jill": 0.11,
+     "bob": 0.07,
+     "alex": 0.07,
+     "kate": 0.08,
+     "sam": 0.09
+    }
+   },
+   "misplaced_share": {
+    "label": "Blocks placed wrong",
+    "run": 1.7,
+    "per_agent": {
+     "andy": 0,
+     "jill": 0,
+     "bob": 0,
+     "alex": 0.6,
+     "kate": 11.5,
+     "sam": 0
+    }
+   },
+   "removed_per_placed": {
+    "label": "Correct blocks removed per correct block placed",
+    "run": 0.29,
+    "per_agent": {
+     "andy": 0.47,
+     "jill": 0.23,
+     "bob": 0.11,
+     "alex": 0.18,
+     "kate": 0.38,
+     "sam": 0.36
+    }
+   },
+   "placed_per_code": {
+    "label": "Correct placements per !newAction",
+    "run": 6.8,
+    "per_agent": {
+     "andy": 6.7,
+     "jill": 4.4,
+     "bob": 7.9,
+     "alex": 6.8,
+     "kate": 7.7,
+     "sam": 8.9
+    }
+   },
+   "placehere_share": {
+    "label": "Placements by hand (!placeHere)",
+    "run": 0.8,
+    "per_agent": {
+     "andy": 0,
+     "jill": 0,
+     "bob": 0,
+     "alex": 4.2,
+     "kate": 0,
+     "sam": 0
+    }
+   }
+  },
+  "timeline_per_minute": [
+   {
+    "min": 0,
+    "score": 0,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 11,
+    "cmds": 24
+   },
+   {
+    "min": 1,
+    "score": 7.441016333938294,
+    "placed_ok": 41,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 15,
+    "cmds": 14
+   },
+   {
+    "min": 2,
+    "score": 27.76769509981851,
+    "placed_ok": 114,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 4,
+    "cmds": 9
+   },
+   {
+    "min": 3,
+    "score": 50.27223230490018,
+    "placed_ok": 132,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 14,
+    "cmds": 15
+   },
+   {
+    "min": 4,
+    "score": 62.976406533575314,
+    "placed_ok": 77,
+    "placed_wrong": 7,
+    "removed_correct": 7,
+    "msgs": 11,
+    "cmds": 15
+   },
+   {
+    "min": 5,
+    "score": 78.22141560798548,
+    "placed_ok": 92,
+    "placed_wrong": 7,
+    "removed_correct": 7,
+    "msgs": 17,
+    "cmds": 22
+   },
+   {
+    "min": 6,
+    "score": 95.4627949183303,
+    "placed_ok": 94,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 23,
+    "cmds": 21
+   },
+   {
+    "min": 7,
+    "score": 97.64065335753176,
+    "placed_ok": 12,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 25,
+    "cmds": 21
+   },
+   {
+    "min": 8,
+    "score": 95.4627949183303,
+    "placed_ok": 5,
+    "placed_wrong": 0,
+    "removed_correct": 17,
+    "msgs": 20,
+    "cmds": 25
+   },
+   {
+    "min": 9,
+    "score": 94.1923774954628,
+    "placed_ok": 3,
+    "placed_wrong": 0,
+    "removed_correct": 10,
+    "msgs": 29,
+    "cmds": 26
+   },
+   {
+    "min": 10,
+    "score": 97.27767695099818,
+    "placed_ok": 26,
+    "placed_wrong": 0,
+    "removed_correct": 9,
+    "msgs": 17,
+    "cmds": 23
+   },
+   {
+    "min": 11,
+    "score": 98.00362976406534,
+    "placed_ok": 15,
+    "placed_wrong": 0,
+    "removed_correct": 11,
+    "msgs": 21,
+    "cmds": 22
+   },
+   {
+    "min": 12,
+    "score": 96.37023593466425,
+    "placed_ok": 12,
+    "placed_wrong": 0,
+    "removed_correct": 20,
+    "msgs": 27,
+    "cmds": 28
+   },
+   {
+    "min": 13,
+    "score": 96.18874773139746,
+    "placed_ok": 9,
+    "placed_wrong": 0,
+    "removed_correct": 11,
+    "msgs": 29,
+    "cmds": 27
+   },
+   {
+    "min": 14,
+    "score": 91.1070780399274,
+    "placed_ok": 12,
+    "placed_wrong": 0,
+    "removed_correct": 46,
+    "msgs": 14,
+    "cmds": 16
+   },
+   {
+    "min": 15,
+    "score": 94.91833030852995,
+    "placed_ok": 21,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 26,
+    "cmds": 28
+   },
+   {
+    "min": 16,
+    "score": 93.28493647912886,
+    "placed_ok": 11,
+    "placed_wrong": 0,
+    "removed_correct": 23,
+    "msgs": 20,
+    "cmds": 32
+   },
+   {
+    "min": 17,
+    "score": 97.09618874773139,
+    "placed_ok": 28,
+    "placed_wrong": 0,
+    "removed_correct": 13,
+    "msgs": 25,
+    "cmds": 25
+   },
+   {
+    "min": 18,
+    "score": 96.00725952813067,
+    "placed_ok": 13,
+    "placed_wrong": 0,
+    "removed_correct": 20,
+    "msgs": 28,
+    "cmds": 27
+   },
+   {
+    "min": 19,
+    "score": 94.91833030852995,
+    "placed_ok": 16,
+    "placed_wrong": 0,
+    "removed_correct": 20,
+    "msgs": 23,
+    "cmds": 31
+   },
+   {
+    "min": 20,
+    "score": 95.82577132486388,
+    "placed_ok": 19,
+    "placed_wrong": 0,
+    "removed_correct": 14,
+    "msgs": 24,
+    "cmds": 20
+   },
+   {
+    "min": 21,
+    "score": 96.91470054446461,
+    "placed_ok": 15,
+    "placed_wrong": 0,
+    "removed_correct": 9,
+    "msgs": 24,
+    "cmds": 29
+   },
+   {
+    "min": 22,
+    "score": 96.55172413793103,
+    "placed_ok": 9,
+    "placed_wrong": 0,
+    "removed_correct": 11,
+    "msgs": 23,
+    "cmds": 30
+   },
+   {
+    "min": 23,
+    "score": 99.45553539019963,
+    "placed_ok": 17,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 27,
+    "cmds": 26
+   },
+   {
+    "min": 24,
+    "score": 99.8185117967332,
+    "placed_ok": 3,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 13,
+    "cmds": 18
+   }
+  ]
+ },
+ "haiku_6": {
+  "run_dir": "research/results/_archive/hard3x6-20261202/20261202-135030_flower_six_agents_claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5+claude-haiku-5-5",
+  "agents": [
+   "andy",
+   "jill",
+   "bob",
+   "alex",
+   "kate",
+   "sam"
+  ],
+  "duration_s": 3258,
+  "final_score": 97.10144927536231,
+  "totals": {
+   "llm_calls": 3377,
+   "llm_errors": 28,
+   "ratelimit_wait_s": 0,
+   "input_tokens": 23323577,
+   "output_tokens": 528504,
+   "cached_tokens": 0,
+   "reasoning_tokens": 0,
+   "says": 2165,
+   "msgs_sent": 1758,
+   "msgs_auto": 508,
+   "msgs_lost": 272,
+   "restarts": 0,
+   "cmds": 1923,
+   "cmd_fails": 210,
+   "code_runs": 908,
+   "gives": 67,
+   "crafts": 0,
+   "errors": 125,
+   "placed_ok": 1200,
+   "placed_wrong": 5,
+   "removed_correct": 662,
+   "removed_wrong": 3,
+   "cost": 2.596609699999999
+  },
+  "per_agent": {
+   "andy": {
+    "model": "claude-haiku-5-5",
+    "llm_calls": 531,
+    "llm_errors": 5,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 3401208,
+    "output_tokens": 86607,
+    "cached_tokens": 0,
+    "reasoning_tokens": 0,
+    "cost": 0.38342430000000005,
+    "avg_latency_s": 1.900580223880597,
+    "max_context": 37391,
+    "says": 340,
+    "msgs_sent": 270,
+    "msgs_auto": 92,
+    "msgs_received": 293,
+    "msgs_lost": 46,
+    "restarts": 0,
+    "cmds": 310,
+    "cmd_fails": 45,
+    "code_runs": 156,
+    "gives": 7,
+    "crafts": 0,
+    "errors": 23,
+    "cmd_counts": {
+     "!checkBlueprint": 3,
+     "!givePlayer": 16,
+     "!inventory": 10,
+     "!startConversation": 98,
+     "!stop": 2,
+     "!stay": 45,
+     "!checkBlueprintLevel": 50,
+     "!newAction": 29,
+     "!entities": 2,
+     "!goToCoordinates": 7,
+     "!placeHere": 3,
+     "!viewChest": 3,
+     "!searchForBlock": 11,
+     "!searchForEntity": 10,
+     "!collectBlocks": 17,
+     "!savedPlaces": 2,
+     "!nearbyBlocks": 1,
+     "!goToPlayer": 1
+    },
+    "placed_ok": 201,
+    "placed_wrong": 2,
+    "removed_correct": 106,
+    "removed_wrong": 0,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1,
+     "orange_wool": 1
+    }
+   },
+   "jill": {
+    "model": "claude-haiku-5-5",
+    "llm_calls": 554,
+    "llm_errors": 3,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 3631289,
+    "output_tokens": 76313,
+    "cached_tokens": 0,
+    "reasoning_tokens": 0,
+    "cost": 0.40128539999999974,
+    "avg_latency_s": 1.2175098743267503,
+    "max_context": 44389,
+    "says": 360,
+    "msgs_sent": 295,
+    "msgs_auto": 72,
+    "msgs_received": 245,
+    "msgs_lost": 43,
+    "restarts": 0,
+    "cmds": 329,
+    "cmd_fails": 44,
+    "code_runs": 165,
+    "gives": 11,
+    "crafts": 0,
+    "errors": 24,
+    "cmd_counts": {
+     "!checkBlueprint": 1,
+     "!checkBlueprintLevel": 55,
+     "!startConversation": 110,
+     "!stats": 1,
+     "!stay": 34,
+     "!givePlayer": 24,
+     "!goToCoordinates": 3,
+     "!searchForBlock": 19,
+     "!newAction": 18,
+     "!inventory": 13,
+     "!collectBlocks": 29,
+     "!searchForEntity": 14,
+     "!placeHere": 2,
+     "!getBlueprintLevel": 1,
+     "!entities": 2,
+     "!moveAway": 1,
+     "!nearbyBlocks": 2
+    },
+    "placed_ok": 145,
+    "placed_wrong": 0,
+    "removed_correct": 178,
+    "removed_wrong": 0,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1
+    }
+   },
+   "bob": {
+    "model": "claude-haiku-5-5",
+    "llm_calls": 512,
+    "llm_errors": 4,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 3672250,
+    "output_tokens": 78398,
+    "cached_tokens": 0,
+    "reasoning_tokens": 0,
+    "cost": 0.40642399999999973,
+    "avg_latency_s": 1.3330581395348837,
+    "max_context": 58585,
+    "says": 320,
+    "msgs_sent": 275,
+    "msgs_auto": 113,
+    "msgs_received": 360,
+    "msgs_lost": 45,
+    "restarts": 0,
+    "cmds": 271,
+    "cmd_fails": 25,
+    "code_runs": 147,
+    "gives": 13,
+    "crafts": 0,
+    "errors": 13,
+    "cmd_counts": {
+     "!checkBlueprint": 3,
+     "!startConversation": 88,
+     "!checkBlueprintLevel": 44,
+     "!newAction": 23,
+     "!inventory": 13,
+     "!stay": 30,
+     "!goToPlayer": 4,
+     "!searchForBlock": 4,
+     "!collectBlocks": 26,
+     "!givePlayer": 25,
+     "!goToCoordinates": 2,
+     "!stop": 6,
+     "!nearbyBlocks": 2,
+     "!getBlueprint": 1
+    },
+    "placed_ok": 313,
+    "placed_wrong": 0,
+    "removed_correct": 154,
+    "removed_wrong": 3,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1
+    }
+   },
+   "alex": {
+    "model": "claude-haiku-5-5",
+    "llm_calls": 598,
+    "llm_errors": 4,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 4783777,
+    "output_tokens": 104550,
+    "cached_tokens": 0,
+    "reasoning_tokens": 0,
+    "cost": 0.5306526999999998,
+    "avg_latency_s": 1.3741993355481728,
+    "max_context": 68026,
+    "says": 382,
+    "msgs_sent": 311,
+    "msgs_auto": 62,
+    "msgs_received": 241,
+    "msgs_lost": 45,
+    "restarts": 0,
+    "cmds": 356,
+    "cmd_fails": 37,
+    "code_runs": 138,
+    "gives": 5,
+    "crafts": 0,
+    "errors": 20,
+    "cmd_counts": {
+     "!getBlueprint": 1,
+     "!getBlueprintLevel": 1,
+     "!checkBlueprintLevel": 68,
+     "!givePlayer": 11,
+     "!newAction": 39,
+     "!inventory": 28,
+     "!stats": 4,
+     "!startConversation": 130,
+     "!goToCoordinates": 6,
+     "!searchForEntity": 12,
+     "!searchForBlock": 7,
+     "!nearbyBlocks": 1,
+     "!stay": 32,
+     "!placeHere": 5,
+     "!collectBlocks": 7,
+     "!checkBlueprint": 1,
+     "!goToPlayer": 1,
+     "!entities": 2
+    },
+    "placed_ok": 208,
+    "placed_wrong": 1,
+    "removed_correct": 87,
+    "removed_wrong": 0,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1
+    }
+   },
+   "kate": {
+    "model": "claude-haiku-5-5",
+    "llm_calls": 629,
+    "llm_errors": 6,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 4651498,
+    "output_tokens": 111215,
+    "cached_tokens": 0,
+    "reasoning_tokens": 0,
+    "cost": 0.5207573000000002,
+    "avg_latency_s": 1.3894251968503937,
+    "max_context": 48157,
+    "says": 395,
+    "msgs_sent": 327,
+    "msgs_auto": 92,
+    "msgs_received": 326,
+    "msgs_lost": 36,
+    "restarts": 0,
+    "cmds": 350,
+    "cmd_fails": 41,
+    "code_runs": 144,
+    "gives": 11,
+    "crafts": 0,
+    "errors": 22,
+    "cmd_counts": {
+     "!checkBlueprint": 1,
+     "!startConversation": 106,
+     "!givePlayer": 16,
+     "!checkBlueprintLevel": 88,
+     "!inventory": 25,
+     "!newAction": 49,
+     "!stay": 27,
+     "!stats": 2,
+     "!searchForEntity": 10,
+     "!craftable": 1,
+     "!nearbyBlocks": 1,
+     "!collectBlocks": 7,
+     "!searchForBlock": 4,
+     "!placeHere": 3,
+     "!goToPlayer": 4,
+     "!entities": 2,
+     "!goToCoordinates": 2,
+     "!stop": 1,
+     "!moveAway": 1
+    },
+    "placed_ok": 254,
+    "placed_wrong": 2,
+    "removed_correct": 35,
+    "removed_wrong": 0,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1
+    }
+   },
+   "sam": {
+    "model": "claude-haiku-5-5",
+    "llm_calls": 553,
+    "llm_errors": 6,
+    "ratelimit_wait_s": 0,
+    "input_tokens": 3183555,
+    "output_tokens": 71421,
+    "cached_tokens": 0,
+    "reasoning_tokens": 0,
+    "cost": 0.3540659999999996,
+    "avg_latency_s": 1.2092450805008943,
+    "max_context": 36799,
+    "says": 368,
+    "msgs_sent": 280,
+    "msgs_auto": 77,
+    "msgs_received": 293,
+    "msgs_lost": 57,
+    "restarts": 0,
+    "cmds": 307,
+    "cmd_fails": 18,
+    "code_runs": 158,
+    "gives": 20,
+    "crafts": 0,
+    "errors": 23,
+    "cmd_counts": {
+     "!getBlueprint": 1,
+     "!getBlueprintLevel": 1,
+     "!checkBlueprintLevel": 56,
+     "!newAction": 14,
+     "!givePlayer": 29,
+     "!startConversation": 94,
+     "!stay": 53,
+     "!collectBlocks": 23,
+     "!goToPlayer": 4,
+     "!moveAway": 1,
+     "!inventory": 14,
+     "!entities": 1,
+     "!stop": 1,
+     "!searchForBlock": 11,
+     "!nearbyBlocks": 2,
+     "!searchForEntity": 2
+    },
+    "placed_ok": 79,
+    "placed_wrong": 0,
+    "removed_correct": 102,
+    "removed_wrong": 0,
+    "block_log": true,
+    "inventory": {
+     "diamond_pickaxe": 1,
+     "diamond_axe": 1,
+     "diamond_shovel": 1,
+     "orange_wool": 2
+    }
+   }
+  },
+  "token_pie": [
+   {
+    "slice": "Replies to teammates",
+    "calls": 1202,
+    "input": 10789721,
+    "output": 101500,
+    "cost": 1.13
+   },
+   {
+    "slice": "Self-prompted turns",
+    "calls": 943,
+    "input": 7491005,
+    "output": 65503,
+    "cost": 0.782
+   },
+   {
+    "slice": "Discarded replies",
+    "calls": 87,
+    "input": 1020697,
+    "output": 10012,
+    "cost": 0.107
+   },
+   {
+    "slice": "Empty replies",
+    "calls": 6,
+    "input": 48585,
+    "output": 357,
+    "cost": 0.005
+   },
+   {
+    "slice": "Code writing (!newAction)",
+    "calls": 174,
+    "input": 1542444,
+    "output": 154088,
+    "cost": 0.231
+   },
+   {
+    "slice": "Memory summaries",
+    "calls": 914,
+    "input": 2044458,
+    "output": 196820,
+    "cost": 0.303
+   },
+   {
+    "slice": "Should-I-reply checks",
+    "calls": 51,
+    "input": 386667,
+    "output": 224,
+    "cost": 0.039
+   },
+   {
+    "slice": "Failed calls",
+    "calls": 28,
+    "input": 0,
+    "output": 0,
+    "cost": 0
+   }
+  ],
+  "metrics": {
+   "words_per_msg": {
+    "label": "Average words per message",
+    "run": 13.7,
+    "per_agent": {
+     "andy": 14.6,
+     "jill": 13.5,
+     "bob": 12.8,
+     "alex": 14.3,
+     "kate": 13.6,
+     "sam": 13.4
+    }
+   },
+   "msgs_per_agent_h": {
+    "label": "Messages per agent-hour",
+    "run": 311.8,
+    "per_agent": {
+     "andy": 287.3,
+     "jill": 311.6,
+     "bob": 279.6,
+     "alex": 334.8,
+     "kate": 356.9,
+     "sam": 300.6
+    }
+   },
+   "question_share": {
+    "label": "Share of messages that are questions",
+    "run": 35.6,
+    "per_agent": {
+     "andy": 38.5,
+     "jill": 38.3,
+     "bob": 28.9,
+     "alex": 39.6,
+     "kate": 34.1,
+     "sam": 33.8
+    }
+   },
+   "inventory_q_share": {
+    "label": "Share of messages asking who has what",
+    "run": 19.1,
+    "per_agent": {
+     "andy": 20.8,
+     "jill": 22.7,
+     "bob": 14.6,
+     "alex": 21.5,
+     "kate": 18.9,
+     "sam": 15.8
+    }
+   },
+   "answered_60s": {
+    "label": "Messages answered within 60 s",
+    "run": 80.2,
+    "per_agent": {
+     "andy": 75.8,
+     "jill": 75.5,
+     "bob": 83.4,
+     "alex": 80.5,
+     "kate": 84.5,
+     "sam": 80.5
+    }
+   },
+   "asks_turned_away": {
+    "label": "Questions and requests turned away",
+    "run": 54.8,
+    "per_agent": {
+     "andy": 54.2,
+     "jill": 64.3,
+     "bob": 49.3,
+     "alex": 54.7,
+     "kate": 48.7,
+     "sam": 56.3
+    }
+   },
+   "turned_away_resent": {
+    "label": "Turned-away asks re-sent within 2 min",
+    "run": 68.1,
+    "per_agent": {
+     "andy": 77.6,
+     "jill": 70.8,
+     "bob": 50,
+     "alex": 74.3,
+     "kate": 65.5,
+     "sam": 61.1
+    }
+   },
+   "undelivered": {
+    "label": "Undelivered messages",
+    "run": 272,
+    "per_agent": {
+     "andy": 46,
+     "jill": 43,
+     "bob": 45,
+     "alex": 45,
+     "kate": 36,
+     "sam": 57
+    }
+   },
+   "requests_fulfilled": {
+    "label": "Item requests fulfilled (receiver had the item)",
+    "run": 47.6,
+    "per_agent": {
+     "andy": 45.8,
+     "jill": 21.4,
+     "bob": 44.4,
+     "alex": 38.9,
+     "kate": 85.7,
+     "sam": 60
+    }
+   },
+   "promises_kept": {
+    "label": "Promises to give that were kept",
+    "run": 90,
+    "per_agent": {
+     "andy": 85.7,
+     "jill": 91.7,
+     "bob": 90,
+     "alex": 100,
+     "kate": 100,
+     "sam": 83.3
+    }
+   },
+   "reasked": {
+    "label": "Item questions asked again after an answer",
+    "run": 24.2,
+    "per_agent": {
+     "andy": 17.6,
+     "jill": 23.8,
+     "bob": 19.4,
+     "alex": 23.3,
+     "kate": 33.3,
+     "sam": 25.6
+    }
+   },
+   "multi_command_replies": {
+    "label": "Replies with several commands",
+    "run": 0.1,
+    "per_agent": {
+     "andy": 0.3,
+     "jill": 0,
+     "bob": 0.3,
+     "alex": 0,
+     "kate": 0,
+     "sam": 0.3
+    }
+   },
+   "cmds_per_agent_h": {
+    "label": "Commands per agent-hour",
+    "run": 353.2,
+    "per_agent": {
+     "andy": 341.4,
+     "jill": 360.2,
+     "bob": 299.4,
+     "alex": 392.3,
+     "kate": 386.7,
+     "sam": 339.2
+    }
+   },
+   "calls_per_agent_h": {
+    "label": "Model calls per agent-hour",
+    "run": 621.9,
+    "per_agent": {
+     "andy": 586.7,
+     "jill": 612.2,
+     "bob": 565.7,
+     "alex": 660.8,
+     "kate": 695,
+     "sam": 611
+    }
+   },
+   "sec_per_call": {
+    "label": "Seconds per model call",
+    "run": 1.4,
+    "per_agent": {
+     "andy": 1.9,
+     "jill": 1.2,
+     "bob": 1.3,
+     "alex": 1.4,
+     "kate": 1.4,
+     "sam": 1.2
+    }
+   },
+   "model_wait_share": {
+    "label": "Share of time waiting for the model",
+    "run": 24,
+    "per_agent": {
+     "andy": 30.4,
+     "jill": 20.4,
+     "bob": 20.8,
+     "alex": 25.1,
+     "kate": 26.7,
+     "sam": 20.6
+    }
+   },
+   "stay": {
+    "label": "!stay waits",
+    "run": 221,
+    "per_agent": {
+     "andy": 45,
+     "jill": 34,
+     "bob": 30,
+     "alex": 32,
+     "kate": 27,
+     "sam": 53
+    }
+   },
+   "failed_searches": {
+    "label": "Failed searches",
+    "run": 71,
+    "per_agent": {
+     "andy": 15,
+     "jill": 21,
+     "bob": 3,
+     "alex": 15,
+     "kate": 11,
+     "sam": 6
+    }
+   },
+   "min_to_50": {
+    "label": "Minutes to 50% of the build",
+    "run": 7.7,
+    "per_agent": null
+   },
+   "min_to_90": {
+    "label": "Minutes to 90% of the build",
+    "run": 10.3,
+    "per_agent": null
+   },
+   "min_to_best": {
+    "label": "Minutes to the best score",
+    "run": 38.7,
+    "per_agent": null
+   },
+   "input_per_call": {
+    "label": "Input tokens per call",
+    "run": 6907,
+    "per_agent": {
+     "andy": 6405,
+     "jill": 6555,
+     "bob": 7172,
+     "alex": 8000,
+     "kate": 7395,
+     "sam": 5757
+    }
+   },
+   "output_per_call": {
+    "label": "Output tokens per call",
+    "run": 157,
+    "per_agent": {
+     "andy": 163,
+     "jill": 138,
+     "bob": 153,
+     "alex": 175,
+     "kate": 177,
+     "sam": 129
+    }
+   },
+   "cached_share": {
+    "label": "Cached share of input",
+    "run": 0,
+    "per_agent": {
+     "andy": 0,
+     "jill": 0,
+     "bob": 0,
+     "alex": 0,
+     "kate": 0,
+     "sam": 0
+    }
+   },
+   "teammate_token_share": {
+    "label": "Share of tokens spent replying to teammates",
+    "run": 45.7,
+    "per_agent": {
+     "andy": 44.4,
+     "jill": 41.7,
+     "bob": 53.5,
+     "alex": 42.2,
+     "kate": 47.5,
+     "sam": 45.2
+    }
+   },
+   "cost_per_agent_h": {
+    "label": "Cost per agent-hour",
+    "run": 0.478,
+    "per_agent": {
+     "andy": 0.424,
+     "jill": 0.443,
+     "bob": 0.449,
+     "alex": 0.586,
+     "kate": 0.575,
+     "sam": 0.391
+    }
+   },
+   "cost_per_100_blocks": {
+    "label": "Cost per 100 correct blocks placed",
+    "run": 0.22,
+    "per_agent": {
+     "andy": 0.19,
+     "jill": 0.28,
+     "bob": 0.13,
+     "alex": 0.26,
+     "kate": 0.21,
+     "sam": 0.45
+    }
+   },
+   "misplaced_share": {
+    "label": "Blocks placed wrong",
+    "run": 0.4,
+    "per_agent": {
+     "andy": 1,
+     "jill": 0,
+     "bob": 0,
+     "alex": 0.5,
+     "kate": 0.8,
+     "sam": 0
+    }
+   },
+   "removed_per_placed": {
+    "label": "Correct blocks removed per correct block placed",
+    "run": 0.55,
+    "per_agent": {
+     "andy": 0.53,
+     "jill": 1.23,
+     "bob": 0.49,
+     "alex": 0.42,
+     "kate": 0.14,
+     "sam": 1.29
+    }
+   },
+   "placed_per_code": {
+    "label": "Correct placements per !newAction",
+    "run": 6.9,
+    "per_agent": {
+     "andy": 6.9,
+     "jill": 8.1,
+     "bob": 13.6,
+     "alex": 5.3,
+     "kate": 5.2,
+     "sam": 5.3
+    }
+   },
+   "placehere_share": {
+    "label": "Placements by hand (!placeHere)",
+    "run": 7,
+    "per_agent": {
+     "andy": 9.4,
+     "jill": 10,
+     "bob": 0,
+     "alex": 11.4,
+     "kate": 5.8,
+     "sam": 0
+    }
+   }
+  },
+  "timeline_per_minute": [
+   {
+    "min": 0,
+    "score": 0,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 16,
+    "cmds": 29
+   },
+   {
+    "min": 1,
+    "score": 3.2667876588021776,
+    "placed_ok": 18,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 48,
+    "cmds": 42
+   },
+   {
+    "min": 2,
+    "score": 13.974591651542651,
+    "placed_ok": 59,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 39,
+    "cmds": 35
+   },
+   {
+    "min": 3,
+    "score": 17.05989110707804,
+    "placed_ok": 23,
+    "placed_wrong": 0,
+    "removed_correct": 6,
+    "msgs": 38,
+    "cmds": 43
+   },
+   {
+    "min": 4,
+    "score": 22.141560798548092,
+    "placed_ok": 28,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 29,
+    "cmds": 42
+   },
+   {
+    "min": 5,
+    "score": 31.397459165154263,
+    "placed_ok": 52,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 31,
+    "cmds": 29
+   },
+   {
+    "min": 6,
+    "score": 38.475499092558984,
+    "placed_ok": 38,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 38,
+    "cmds": 41
+   },
+   {
+    "min": 7,
+    "score": 56.80580762250453,
+    "placed_ok": 109,
+    "placed_wrong": 0,
+    "removed_correct": 8,
+    "msgs": 23,
+    "cmds": 29
+   },
+   {
+    "min": 8,
+    "score": 66.96914700544465,
+    "placed_ok": 66,
+    "placed_wrong": 0,
+    "removed_correct": 10,
+    "msgs": 34,
+    "cmds": 44
+   },
+   {
+    "min": 9,
+    "score": 81.48820326678766,
+    "placed_ok": 96,
+    "placed_wrong": 0,
+    "removed_correct": 16,
+    "msgs": 29,
+    "cmds": 39
+   },
+   {
+    "min": 10,
+    "score": 94.1923774954628,
+    "placed_ok": 89,
+    "placed_wrong": 0,
+    "removed_correct": 19,
+    "msgs": 43,
+    "cmds": 39
+   },
+   {
+    "min": 11,
+    "score": 97.45916515426497,
+    "placed_ok": 21,
+    "placed_wrong": 0,
+    "removed_correct": 3,
+    "msgs": 41,
+    "cmds": 42
+   },
+   {
+    "min": 12,
+    "score": 95.65217391304348,
+    "placed_ok": 17,
+    "placed_wrong": 1,
+    "removed_correct": 26,
+    "msgs": 42,
+    "cmds": 45
+   },
+   {
+    "min": 13,
+    "score": 93.65942028985508,
+    "placed_ok": 23,
+    "placed_wrong": 0,
+    "removed_correct": 44,
+    "msgs": 30,
+    "cmds": 36
+   },
+   {
+    "min": 14,
+    "score": 89.85507246376811,
+    "placed_ok": 15,
+    "placed_wrong": 0,
+    "removed_correct": 52,
+    "msgs": 26,
+    "cmds": 38
+   },
+   {
+    "min": 15,
+    "score": 91.48550724637681,
+    "placed_ok": 39,
+    "placed_wrong": 0,
+    "removed_correct": 38,
+    "msgs": 25,
+    "cmds": 30
+   },
+   {
+    "min": 16,
+    "score": 89.31159420289855,
+    "placed_ok": 28,
+    "placed_wrong": 0,
+    "removed_correct": 59,
+    "msgs": 18,
+    "cmds": 23
+   },
+   {
+    "min": 17,
+    "score": 94.20289855072464,
+    "placed_ok": 45,
+    "placed_wrong": 0,
+    "removed_correct": 19,
+    "msgs": 37,
+    "cmds": 38
+   },
+   {
+    "min": 18,
+    "score": 95.28985507246377,
+    "placed_ok": 21,
+    "placed_wrong": 0,
+    "removed_correct": 15,
+    "msgs": 28,
+    "cmds": 34
+   },
+   {
+    "min": 19,
+    "score": 94.7463768115942,
+    "placed_ok": 16,
+    "placed_wrong": 0,
+    "removed_correct": 21,
+    "msgs": 36,
+    "cmds": 44
+   },
+   {
+    "min": 20,
+    "score": 95.1086956521739,
+    "placed_ok": 12,
+    "placed_wrong": 0,
+    "removed_correct": 12,
+    "msgs": 41,
+    "cmds": 44
+   },
+   {
+    "min": 21,
+    "score": 96.38989169675091,
+    "placed_ok": 11,
+    "placed_wrong": 2,
+    "removed_correct": 2,
+    "msgs": 43,
+    "cmds": 55
+   },
+   {
+    "min": 22,
+    "score": 93.29710144927536,
+    "placed_ok": 5,
+    "placed_wrong": 0,
+    "removed_correct": 30,
+    "msgs": 34,
+    "cmds": 38
+   },
+   {
+    "min": 23,
+    "score": 94.20289855072464,
+    "placed_ok": 15,
+    "placed_wrong": 0,
+    "removed_correct": 10,
+    "msgs": 41,
+    "cmds": 45
+   },
+   {
+    "min": 24,
+    "score": 95.65217391304348,
+    "placed_ok": 20,
+    "placed_wrong": 0,
+    "removed_correct": 16,
+    "msgs": 41,
+    "cmds": 47
+   },
+   {
+    "min": 25,
+    "score": 93.29710144927536,
+    "placed_ok": 11,
+    "placed_wrong": 0,
+    "removed_correct": 25,
+    "msgs": 44,
+    "cmds": 47
+   },
+   {
+    "min": 26,
+    "score": 94.02173913043478,
+    "placed_ok": 27,
+    "placed_wrong": 0,
+    "removed_correct": 31,
+    "msgs": 25,
+    "cmds": 35
+   },
+   {
+    "min": 27,
+    "score": 92.7536231884058,
+    "placed_ok": 17,
+    "placed_wrong": 0,
+    "removed_correct": 25,
+    "msgs": 36,
+    "cmds": 40
+   },
+   {
+    "min": 28,
+    "score": 89.85507246376811,
+    "placed_ok": 7,
+    "placed_wrong": 0,
+    "removed_correct": 27,
+    "msgs": 36,
+    "cmds": 47
+   },
+   {
+    "min": 29,
+    "score": 91.12318840579711,
+    "placed_ok": 16,
+    "placed_wrong": 0,
+    "removed_correct": 10,
+    "msgs": 49,
+    "cmds": 43
+   },
+   {
+    "min": 30,
+    "score": 91.84782608695652,
+    "placed_ok": 15,
+    "placed_wrong": 0,
+    "removed_correct": 11,
+    "msgs": 42,
+    "cmds": 43
+   },
+   {
+    "min": 31,
+    "score": 91.48550724637681,
+    "placed_ok": 13,
+    "placed_wrong": 0,
+    "removed_correct": 15,
+    "msgs": 35,
+    "cmds": 40
+   },
+   {
+    "min": 32,
+    "score": 93.65942028985508,
+    "placed_ok": 26,
+    "placed_wrong": 0,
+    "removed_correct": 13,
+    "msgs": 40,
+    "cmds": 35
+   },
+   {
+    "min": 33,
+    "score": 96.19565217391305,
+    "placed_ok": 22,
+    "placed_wrong": 0,
+    "removed_correct": 8,
+    "msgs": 48,
+    "cmds": 48
+   },
+   {
+    "min": 34,
+    "score": 96.37681159420289,
+    "placed_ok": 9,
+    "placed_wrong": 0,
+    "removed_correct": 8,
+    "msgs": 50,
+    "cmds": 52
+   },
+   {
+    "min": 35,
+    "score": 92.3913043478261,
+    "placed_ok": 10,
+    "placed_wrong": 0,
+    "removed_correct": 39,
+    "msgs": 34,
+    "cmds": 41
+   },
+   {
+    "min": 36,
+    "score": 93.84057971014492,
+    "placed_ok": 32,
+    "placed_wrong": 0,
+    "removed_correct": 34,
+    "msgs": 32,
+    "cmds": 35
+   },
+   {
+    "min": 37,
+    "score": 96.55797101449275,
+    "placed_ok": 15,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 59,
+    "cmds": 62
+   },
+   {
+    "min": 38,
+    "score": 97.10144927536231,
+    "placed_ok": 7,
+    "placed_wrong": 0,
+    "removed_correct": 4,
+    "msgs": 42,
+    "cmds": 54
+   },
+   {
+    "min": 39,
+    "score": 94.20289855072464,
+    "placed_ok": 3,
+    "placed_wrong": 0,
+    "removed_correct": 19,
+    "msgs": 37,
+    "cmds": 39
+   },
+   {
+    "min": 40,
+    "score": 92.3913043478261,
+    "placed_ok": 15,
+    "placed_wrong": 1,
+    "removed_correct": 27,
+    "msgs": 42,
+    "cmds": 40
+   },
+   {
+    "min": 41,
+    "score": 91.84782608695652,
+    "placed_ok": 16,
+    "placed_wrong": 0,
+    "removed_correct": 19,
+    "msgs": 31,
+    "cmds": 29
+   },
+   {
+    "min": 42,
+    "score": 89.4927536231884,
+    "placed_ok": 10,
+    "placed_wrong": 0,
+    "removed_correct": 24,
+    "msgs": 41,
+    "cmds": 43
+   },
+   {
+    "min": 43,
+    "score": 95.65217391304348,
+    "placed_ok": 35,
+    "placed_wrong": 0,
+    "removed_correct": 1,
+    "msgs": 47,
+    "cmds": 48
+   },
+   {
+    "min": 44,
+    "score": 95.28985507246377,
+    "placed_ok": 12,
+    "placed_wrong": 0,
+    "removed_correct": 14,
+    "msgs": 54,
+    "cmds": 52
+   },
+   {
+    "min": 45,
+    "score": 95.47101449275362,
+    "placed_ok": 5,
+    "placed_wrong": 0,
+    "removed_correct": 4,
+    "msgs": 43,
+    "cmds": 38
+   },
+   {
+    "min": 46,
+    "score": 95.83333333333334,
+    "placed_ok": 4,
+    "placed_wrong": 0,
+    "removed_correct": 3,
+    "msgs": 28,
+    "cmds": 28
+   },
+   {
+    "min": 47,
+    "score": 96.92028985507247,
+    "placed_ok": 7,
+    "placed_wrong": 1,
+    "removed_correct": 0,
+    "msgs": 10,
+    "cmds": 6
+   },
+   {
+    "min": 48,
+    "score": 97.10144927536231,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 0,
+    "cmds": 2
+   },
+   {
+    "min": 49,
+    "score": 97.10144927536231,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 2,
+    "cmds": 0
+   },
+   {
+    "min": 54,
+    "score": 97.10144927536231,
+    "placed_ok": 0,
+    "placed_wrong": 0,
+    "removed_correct": 0,
+    "msgs": 1,
+    "cmds": 0
+   }
+  ]
+ }
+}

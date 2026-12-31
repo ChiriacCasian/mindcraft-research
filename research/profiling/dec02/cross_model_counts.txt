@@ -1,0 +1,12 @@
+Cross-model counts, Dec 2 batches (24 runs). Same script for all models. agent_hours = sum over runs of agents x duration.
+count                       haiku   gpt-luna   deepseek       grok
+agent_hours                  16.5       11.7       16.4       16.4
+failed_search                 522         95        516        168
+failed_search_cooking          51          9         21          1
+failed_search_church          311         81        376        165
+failed_search_flower          160          5        119          2
+lint_errors                     2          6         88        180
+says_underground                2          2         20          2
+goToSurface                     0          9         45         34
+glass_panes_destroyed          26         24          9         23
+failed_search/agent_h        31.7        8.1       31.5       10.2

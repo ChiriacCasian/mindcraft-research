@@ -607,10 +607,14 @@ export async function collectBlock(bot, blockType, num=1, exclude=null) {
         }, 64, 1);
 
         if (blocks.length === 0) {
+            // Research condition (settings.protect_correct_blocks): say when the only blocks left are protected ones.
+            const guard = bot._blueprintGuard;
+            const skipped = guard ? world.getNearestBlocksWhere(bot, b => blocktypes.includes(b.name) && guard.protectedBy(b), 64, 1).length > 0 : false;
+            const note = skipped ? ` Blocks of this type that match the blueprint cannot be removed, so they were skipped.` : '';
             if (collected === 0)
-                log(bot, `No ${blockType} nearby to collect.`);
+                log(bot, `No ${blockType} nearby to collect.${note}`);
             else
-                log(bot, `No more ${blockType} nearby to collect.`);
+                log(bot, `No more ${blockType} nearby to collect.${note}`);
             break;
         }
         const block = blocks[0];
@@ -747,6 +751,13 @@ export async function breakBlockAt(bot, x, y, z) {
      **/
     if (x == null || y == null || z == null) throw new Error('Invalid position to break block at.');
     let block = bot.blockAt(Vec3(x, y, z));
+    // Research condition (settings.protect_correct_blocks, src/agent/blueprint_guard.js): refused before any move or dig.
+    const guarded = bot._blueprintGuard?.protectedBy(block);
+    if (guarded) {
+        bot._blueprintGuard.record('breakBlockAt', block, guarded);
+        log(bot, bot._blueprintGuard.describe(block, guarded));
+        return false;
+    }
     if (block.name !== 'air' && block.name !== 'water' && block.name !== 'lava') {
         if (bot.modes.isOn('cheat')) {
             if (useDelay) { await new Promise(resolve => setTimeout(resolve, blockPlaceDelay)); }

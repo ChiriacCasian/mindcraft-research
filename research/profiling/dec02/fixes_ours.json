@@ -1,0 +1,482 @@
+{
+  "_types": {
+    "H": "harness: makes results or tool docs truthful, or changes message delivery, state tracking or tooling, without telling agents how to play; allowed in the baseline",
+    "E": "environment: changes the game itself (what agents can do or what exists); a separate experimental condition",
+    "P": "prompt: tells agents a strategy, role or rule; only as a separate experimental condition, never in the baseline",
+    "T": "training or model change",
+    "doc": "documentation: makes the description of a command clearer or correct; a fact about the interface, not a strategy (accepted for the multi-command rule on 2026-12-07)"
+  },
+  "_status": {
+    "done": "in the code since the date given",
+    "open": "found, not changed yet",
+    "proposed": "idea, not built"
+  },
+  "self_demolition": [
+    {
+      "fix": "!collectBlocks reports what actually reached the inventory (\"Broke 6 glass_pane; received nothing.\")",
+      "type": "H",
+      "status": "done 2026-12-07",
+      "why": "the old result said \"Collected 6 glass_pane\" for blocks that drop nothing, which fed the pane-mining loops"
+    },
+    {
+      "fix": "Collect and dig results also say when the broken blocks were correctly placed blueprint blocks (\"3 of them were part of the blueprint\")",
+      "type": "H",
+      "status": "proposed",
+      "why": "a true consequence of the agent's own action that it can otherwise only learn from !checkBlueprint"
+    },
+    {
+      "fix": "skills.placeBlock: make the documentation match the code (it breaks a block in the way) or make it fail as documented",
+      "type": "H",
+      "status": "open",
+      "why": "model-written placement code that trusts the documentation destroys correct blocks"
+    },
+    {
+      "fix": "Exclude placed blueprint blocks from !collectBlocks and !searchForBlock",
+      "type": "E",
+      "status": "proposed",
+      "why": "removes the failure rather than letting agents learn from it; changes the task"
+    }
+  ],
+  "budget_waste": [
+    {
+      "fix": "A shared, always-current team inventory (who holds what) available as a query command",
+      "type": "H",
+      "status": "proposed",
+      "why": "agents craft items teammates already hold because nobody knows who holds what"
+    },
+    {
+      "fix": "Tell agents the materials are exactly sized",
+      "type": "P",
+      "status": "proposed",
+      "why": "a hint; separate condition only"
+    }
+  ],
+  "misplacement": [
+    {
+      "fix": "A placement command that takes coordinates (place block X at x,y,z) next to !placeHere",
+      "type": "E",
+      "status": "proposed",
+      "why": "hand placement with !placeHere (place at your own position) causes most wrong blocks for DeepSeek, Grok and Haiku"
+    },
+    {
+      "fix": "Placement results say whether the block matches the blueprint at that position",
+      "type": "H",
+      "status": "proposed",
+      "why": "true feedback the agent can otherwise only get from !checkBlueprintLevel"
+    }
+  ],
+  "substitution": [
+    {
+      "fix": "Placement results say whether the block matches the blueprint (see misplacement)",
+      "type": "H",
+      "status": "proposed",
+      "why": "placeholders are then reported as wrong blocks at once"
+    }
+  ],
+  "futile_search": [
+    {
+      "fix": "Search results say how often the same search already failed in this run (\"no oak_log within 128 blocks; 12th failed search for oak_log\")",
+      "type": "H",
+      "status": "proposed",
+      "why": "true history the agent loses as its context rolls over"
+    },
+    {
+      "fix": "A periodic progress / loop check (Magentic-One style progress ledger) that reports stalls",
+      "type": "P",
+      "status": "proposed",
+      "why": "an extra reasoning step that changes behaviour; separate condition"
+    }
+  ],
+  "wandering": [
+    {
+      "fix": "Position-aware status: !stats or the self-prompt shows distance to the build area",
+      "type": "H",
+      "status": "proposed",
+      "why": "agents searching far away keep holding what builders need"
+    }
+  ],
+  "hoarding": [
+    {
+      "fix": "Shared team inventory query (see budget_waste)",
+      "type": "H",
+      "status": "proposed",
+      "why": "teammates can see who holds the needed item without asking"
+    },
+    {
+      "fix": "Requests that must be answered agree or refuse, tracked by the harness until done (FIPA request protocol / closed-loop communication)",
+      "type": "H",
+      "status": "proposed",
+      "why": "makes not handing over an explicit refusal instead of silence"
+    }
+  ],
+  "no_single_owner": [
+    {
+      "fix": "Task claiming: a command to claim a sub-goal that others can see (contract-net style bid and award)",
+      "type": "E",
+      "status": "proposed",
+      "why": "6-agent cooking repeatedly had several agents making the same dish and nobody pooling the gold"
+    }
+  ],
+  "interference": [
+    {
+      "fix": "Furnace and container results say when another agent is using it (\"Jill is smelting potato in this furnace\")",
+      "type": "H",
+      "status": "proposed",
+      "why": "agents cleared furnaces mid-smelt without knowing"
+    },
+    {
+      "fix": "!smeltItem and !clearFurnace stop moving the furnace's remaining fuel into the agent's inventory",
+      "type": "H",
+      "status": "open",
+      "why": "original Mindcraft behaviour that empties the furnace for teammates"
+    }
+  ],
+  "untested_belief": [
+    {
+      "fix": "Cooking: make the rabbit-stew recipe text true (no agent holds coal; the furnace does)",
+      "type": "E",
+      "status": "open (left as is by decision 2026-12-07)",
+      "why": "the recipe text induces the coal hunts"
+    },
+    {
+      "fix": "Instruct agents to test cheap assumptions",
+      "type": "P",
+      "status": "proposed",
+      "why": "separate condition only"
+    }
+  ],
+  "stale_secondhand_info": [
+    {
+      "fix": "Numeric inventory query answered from game state (\"how many gold_ingot does Kate have?\" -> 0)",
+      "type": "H",
+      "status": "proposed",
+      "why": "replaces relayed and remembered claims with the current fact"
+    },
+    {
+      "fix": "Shared team inventory (see budget_waste)",
+      "type": "H",
+      "status": "proposed",
+      "why": "one current record instead of each agent's outdated picture"
+    }
+  ],
+  "phantom_underground": [
+    {
+      "fix": "Perception: report whether the agent can see the sky or is on the world surface",
+      "type": "H",
+      "status": "proposed",
+      "why": "agents without vision read y=-60 as underground; a sighted player would see the sky"
+    }
+  ],
+  "trusts_intent_over_result": [
+    {
+      "fix": "Give results report exactly what arrived (done 2026-12-01, \"Failed to give ... you picked 6 back up\")",
+      "type": "H",
+      "status": "done 2026-12-01",
+      "why": "the result is true now; the remaining failure is the agent not reading it"
+    },
+    {
+      "fix": "Inventory changes shown in the next turn's context",
+      "type": "H",
+      "status": "proposed",
+      "why": "makes the current count visible without a command"
+    }
+  ],
+  "false_claim": [
+    {
+      "fix": "Numeric inventory query and shared inventory (see stale_secondhand_info)",
+      "type": "H",
+      "status": "proposed",
+      "why": "claims about others can be checked against the game state"
+    }
+  ],
+  "tool_misread": [
+    {
+      "fix": "Clarify the !collectBlocks and !placeHere descriptions (mines blocks in the world; places at your own position)",
+      "type": "P",
+      "status": "proposed",
+      "why": "changes the text agents read; the current text is not false, so this is a separate condition"
+    }
+  ],
+  "no_verification": [
+    {
+      "fix": "Placement and give results carry their verification (blueprint match, received count)",
+      "type": "H",
+      "status": "partly done (gives 2026-12-01)",
+      "why": "verification by default instead of by choice"
+    }
+  ],
+  "partial_resolution": [
+    {
+      "fix": "Typed requests: one item per request, each answered agree or refuse and tracked until done",
+      "type": "H",
+      "status": "proposed",
+      "why": "multi-item requests are fully answered only 14 of 36 times"
+    }
+  ],
+  "turned_away_resend": [
+    {
+      "fix": "Deliver messages once the receiver is free instead of turning them away",
+      "type": "H",
+      "status": "proposed",
+      "why": "26-52% of questions and requests bounce off busy agents; 50-87% are re-sent"
+    },
+    {
+      "fix": "Tell the sender when the queued message was delivered and read",
+      "type": "H",
+      "status": "proposed",
+      "why": "removes the reason to re-send"
+    }
+  ],
+  "ask_instead_of_track": [
+    {
+      "fix": "Numeric inventory query and shared inventory (see stale_secondhand_info)",
+      "type": "H",
+      "status": "proposed",
+      "why": "'do you have X' questions are 11-23% of all messages"
+    }
+  ],
+  "waiting": [
+    {
+      "fix": "!stay results say what changed while waiting (messages received, inventory changes)",
+      "type": "H",
+      "status": "proposed",
+      "why": "Haiku waits 1,049 times; it should at least learn when the wait was pointless"
+    }
+  ],
+  "multi_command": [
+    {
+      "fix": "When a reply contains several commands, tell the agent which ran and which were ignored",
+      "type": "H",
+      "status": "proposed",
+      "why": "the docs say trailing commands are ignored, but the agent is never told it happened (94 Grok gives lost)"
+    },
+    {
+      "fix": "Run the commands in order",
+      "type": "E",
+      "status": "proposed",
+      "why": "changes the action model; separate condition"
+    }
+  ],
+  "self_retraction": [
+    {
+      "fix": "Same feedback as multi_command: the agent is told the command before \"wait no\" ran",
+      "type": "H",
+      "status": "proposed",
+      "why": "Grok retracts in prose while the command still runs"
+    }
+  ],
+  "crowding": [
+    {
+      "fix": "Task claiming (see no_single_owner)",
+      "type": "E",
+      "status": "proposed",
+      "why": "six agents on the same cells"
+    },
+    {
+      "fix": "Mode fixes for crowds (elbow room back-off, mode thrash)",
+      "type": "H",
+      "status": "done 2026-12-01",
+      "why": "the harness side of crowding"
+    }
+  ],
+  "lost_history": [
+    {
+      "fix": "Structured memory of facts that matter here (who holds what, open requests, agreements)",
+      "type": "H",
+      "status": "proposed",
+      "why": "free-text memory summaries drop or contradict what was said"
+    }
+  ],
+  "ignored_input": [
+    {
+      "fix": "Delivery guarantee plus open-request tracking (see turned_away_resend, hoarding)",
+      "type": "H",
+      "status": "proposed",
+      "why": "many 'ignored' requests were never delivered or were answered in another conversation"
+    }
+  ],
+  "chatter": [
+    {
+      "fix": "Gate messages by expected value (Gated Coordination, 2026: success 21.5% -> 32.8% on Mindcraft, messages 78 -> 11)",
+      "type": "E",
+      "status": "proposed",
+      "why": "fewer messages gave better results on the same stack"
+    }
+  ],
+  "step_repetition": [
+    {
+      "fix": "Results say how often the same command with the same arguments already failed (see futile_search)",
+      "type": "H",
+      "status": "proposed",
+      "why": "true history lost from context"
+    }
+  ],
+  "reasoning_action_mismatch": [
+    {
+      "fix": "The next turn shows which command actually ran (see multi_command)",
+      "type": "H",
+      "status": "proposed",
+      "why": "agents describe one action and run another"
+    }
+  ],
+  "task_derailment": [
+    {
+      "fix": "Periodic progress check (see futile_search)",
+      "type": "P",
+      "status": "proposed",
+      "why": "separate condition"
+    }
+  ],
+  "over_constraint": [
+    {
+      "fix": "No harness fix identified",
+      "type": "P",
+      "status": "proposed",
+      "why": "a self-imposed rule; only instructions would change it"
+    }
+  ],
+  "invented_api": [
+    {
+      "fix": "Lint errors list the closest existing functions (\"world.getBlockAt does not exist; did you mean world.getNearestBlock?\")",
+      "type": "H",
+      "status": "proposed",
+      "why": "lint errors already reach the model; naming the real functions is true information from the docs"
+    }
+  ],
+  "assumed_layout": [
+    {
+      "fix": "Placement results say whether each block matches the blueprint (see misplacement)",
+      "type": "H",
+      "status": "proposed",
+      "why": "wrong layouts surface immediately"
+    }
+  ],
+  "_harness_interface": [
+    {
+      "issue": "!endConversation is blocked in these tasks (tasks.js:294), yet the task goal text tells agents to use it (\"You can even end current conversation with any agent using endConversation command\", tasks.js:332-350) and the automatic busy reply contains !endConversation(\"<name>\")",
+      "evidence": "46 attempts that failed with \"does not exist\" (Haiku 30, Grok 8, GPT-6-luna 6, DeepSeek 2)",
+      "fix": "Make the instructions consistent: unblock the command, or remove the sentence from the task text and the command from the automatic reply",
+      "type": "H",
+      "status": "proposed"
+    },
+    {
+      "issue": "A reply being generated is thrown away when a newer message arrives; slower models lose more",
+      "evidence": "share of tokens in discarded replies: GPT-6-luna 13.9% (701 replies), DeepSeek 5.7%, Grok 4.1%, Haiku 3.5%",
+      "fix": "Finish and deliver the reply, then handle the newer message (queue it)",
+      "type": "H",
+      "status": "proposed"
+    },
+    {
+      "issue": "Starting a conversation with the agent you are already talking to delivers the request twice",
+      "evidence": "4.5% of delivered messages",
+      "fix": "Deliver it once",
+      "type": "H",
+      "status": "proposed"
+    },
+    {
+      "issue": "Text glued to \"!\" (\"Great!Thanks\") is read as the first command; it fails and the real command after it never runs",
+      "evidence": "rare (e.g. DeepSeek !statsAlright)",
+      "fix": "Treat only existing command names as commands when finding the first command",
+      "type": "H",
+      "status": "proposed"
+    },
+    {
+      "issue": "Questions and requests to an agent busy in another conversation are turned away",
+      "evidence": "26-52% of questions and requests; 50-87% re-sent within 2 min",
+      "fix": "Deliver once the receiver is free (see turned_away_resend)",
+      "type": "H",
+      "status": "proposed"
+    },
+    {
+      "issue": "Several commands in one reply: only the first runs, silently",
+      "evidence": "Grok 652 replies, 735 commands dropped (136 gives)",
+      "fix": "Clearer wording in the command docs + tell the agent which commands did not run",
+      "type": "H + doc",
+      "status": "approved 2026-12-07; staged, applied after the overnight batch"
+    },
+    {
+      "issue": "!placeHere places at the agent's own position; read as placing at a chosen spot",
+      "evidence": "53 of Haiku's 92 misplacements",
+      "fix": "Clearer command description (a fact about the interface)",
+      "type": "doc",
+      "status": "proposed"
+    },
+    {
+      "issue": "!collectBlocks used to pick up dropped items (it mines blocks)",
+      "evidence": "Haiku 10 times",
+      "fix": "Clearer command description",
+      "type": "doc",
+      "status": "proposed"
+    },
+    {
+      "issue": "skills.placeBlock documented as failing when a block is in the way; the code breaks that block",
+      "evidence": "GPT-6-luna flower-6 code destroyed correct blocks",
+      "fix": "Make the documentation match the code",
+      "type": "H",
+      "status": "open"
+    },
+    {
+      "issue": "Agents read the superflat surface (y=-60) as underground",
+      "evidence": "!goToSurface: DeepSeek 45, Grok 34",
+      "fix": "Report whether the agent can see the sky (perception)",
+      "type": "H",
+      "status": "proposed"
+    },
+    {
+      "issue": "Agents search for trees, sand or ore the flat world does not have (a player would see the empty world)",
+      "evidence": "failed searches: Haiku 522, DeepSeek 516",
+      "fix": "Perception summary of the surroundings",
+      "type": "H",
+      "status": "proposed"
+    },
+    {
+      "issue": "!smeltItem / !clearFurnace move the furnace's remaining fuel into the agent's inventory",
+      "evidence": "several cooking runs",
+      "fix": "Leave the fuel in the furnace",
+      "type": "H",
+      "status": "open"
+    },
+    {
+      "issue": "About half of build hand-overs fail because a bystander's item-collecting mode picks up the dropped items",
+      "evidence": "14 of 29 and 35 of 66 gives (GPT-6-luna church runs)",
+      "fix": "Give straight into the receiver's inventory",
+      "type": "E",
+      "status": "proposed"
+    },
+    {
+      "issue": "Before running agent-written code the harness appends an interrupt check after every line ending in ';' (coder.js:203, original Mindcraft). A brace-less if/else then attaches its else to the inserted check, so the else-branch runs almost always: both branches execute, and successful placements are also reported as failed",
+      "evidence": "code files with a broken if/else: Haiku 42 of 401 (10%), GPT-6-luna 19 of 493 (4%), Grok 1, DeepSeek 0; GPT-6-luna flower-3 overwrote all 10 brown cells (agents.log:704; action-code/1.js lines 9-10)",
+      "fix": "Insert the interrupt checks without changing the code's meaning (skip lines followed by else, or instrument the syntax tree)",
+      "type": "H",
+      "status": "proposed"
+    },
+    {
+      "issue": "A failed give leaves the items on the ground, where Minecraft deletes them after 5 minutes; agents only pick items up while idle and the model has no pickup command, so a busy receiver never gets them",
+      "evidence": "Haiku flower-6: 10 orange wool lost this way made 100% impossible (agents.log:7291, :7359, :7827)",
+      "fix": "Give straight into the receiver's inventory (see H13), or pick the items back up automatically when a give fails",
+      "type": "H/E",
+      "status": "proposed"
+    },
+    {
+      "issue": "!goToCoordinates reports \"You have reached\" the target when the bot is only within a few blocks of it",
+      "evidence": "Haiku flower-3: Bob then used !placeHere believing he stood on the target cell; the block went to level 1 (agents.log:9039, :9052, :9064)",
+      "fix": "Report the actual position and the distance to the target",
+      "type": "H",
+      "status": "proposed"
+    },
+    {
+      "issue": "!collectBlocks cannot target one block and does not say which blocks it broke",
+      "evidence": "Haiku flower-3: mined a correct block while trying to remove a stray one (agents.log:9085, :9097)",
+      "fix": "Report the coordinates of the blocks broken (and whether they were blueprint blocks)",
+      "type": "H",
+      "status": "proposed"
+    },
+    {
+      "issue": "!checkBlueprintLevel(0) cannot show stray blocks placed on the level above",
+      "evidence": "Haiku flower-3/flower-6: stray blocks on level 1 stayed unnoticed (5 in flower-3)",
+      "fix": "Have the level check also report blocks placed outside the blueprint levels being checked",
+      "type": "H",
+      "status": "proposed"
+    }
+  ]
+}

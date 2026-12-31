@@ -69,7 +69,8 @@ function attachContainerLog(bot) {
 }
 
 // Expected block at a world position, from the task's blueprint: { level, expected } or null outside the blueprint.
-function blueprintLookup(agent) {
+// Also used by blueprint_guard.js (settings.protect_correct_blocks).
+export function blueprintLookup(agent) {
     const levels = agent.task?.blueprint?.data?.levels;
     if (!Array.isArray(levels) || !levels.length) return null;
     const byY = new Map(levels.map(l => [l.coordinates[1], l]));

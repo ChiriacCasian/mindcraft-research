@@ -246,19 +246,16 @@ export const queryList = [
             return pad(res);
         }
     }, 
-    {
-        name: '!getBlueprint',
-        description: 'Get the blueprint for the building',
-        perform: function (agent) {
-            let res = agent.task.blueprint.explain();
-            return pad(res);
-        }
-    }, 
+    // Research (2026-12-16): !getBlueprint removed. It returned only each level's start coordinates, which
+    // !getBlueprintLevel and !checkBlueprint also give, under the same description as !getBlueprintLevel ("Get the
+    // blueprint for the building"); agents called it again and again for the full blueprint (271 repeats in 16 build runs).
     {
         name: '!getBlueprintLevel',
-        description: 'Get the blueprint for the building',
+        // Research (2026-12-28): the description said "Get the blueprint for the building", the same as the removed
+        // !getBlueprint; it now says what the command returns.
+        description: 'Get one level of the blueprint: the level\'s start coordinates and its grid of block names.',
         params: {
-            'levelNum': { type: 'int', description: 'The level number to check.', domain: [0, Number.MAX_SAFE_INTEGER] }
+            'levelNum': { type: 'int', description: 'The level number (0 is the lowest level).', domain: [0, Number.MAX_SAFE_INTEGER] }
         },
         perform: function (agent, levelNum) {
             let res = agent.task.blueprint.explainLevel(levelNum);

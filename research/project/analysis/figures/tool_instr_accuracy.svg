@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="24" y="30" font-size="17" font-weight="600" fill="#191919">Share of placed blueprint blocks that were correct, by command</text>
+<text x="24" y="52" font-size="12.5" fill="#666666">Same models, same 16 build runs. Blocks placed inside the blueprint grid; a correct block matches the blueprint.</text>
+<rect x="60" y="68" width="12" height="12" rx="3" fill="#257de0"/><text x="78" y="78.5" font-size="12.5" fill="#191919">!newAction (code)</text>
+<rect x="212.2" y="68" width="12" height="12" rx="3" fill="#f47230"/><text x="230.2" y="78.5" font-size="12.5" fill="#191919">!placeHere</text>
+<line x1="60" x2="696" y1="312.0" y2="312.0" stroke="#e7e7e7" stroke-width="1"/><text x="52" y="316.0" font-size="11.5" fill="#666666" text-anchor="end">0%</text>
+<line x1="60" x2="696" y1="260.0" y2="260.0" stroke="#e7e7e7" stroke-width="1"/><text x="52" y="264.0" font-size="11.5" fill="#666666" text-anchor="end">25%</text>
+<line x1="60" x2="696" y1="208.0" y2="208.0" stroke="#e7e7e7" stroke-width="1"/><text x="52" y="212.0" font-size="11.5" fill="#666666" text-anchor="end">50%</text>
+<line x1="60" x2="696" y1="156.0" y2="156.0" stroke="#e7e7e7" stroke-width="1"/><text x="52" y="160.0" font-size="11.5" fill="#666666" text-anchor="end">75%</text>
+<line x1="60" x2="696" y1="104.0" y2="104.0" stroke="#e7e7e7" stroke-width="1"/><text x="52" y="108.0" font-size="11.5" fill="#666666" text-anchor="end">100%</text>
+<path d="M112.5,312 v-201.9 a4,4 0 0 1 4,-4 h16 a4,4 0 0 1 4,4 v201.9 z" fill="#257de0"/>
+<text x="124.5" y="100.1" font-size="12" font-weight="600" fill="#191919" text-anchor="middle">99%</text>
+<text x="154.5" y="304" font-size="11" fill="#666666" text-anchor="middle">3</text>
+<text x="154.5" y="290" font-size="11" fill="#666666" text-anchor="middle">only</text>
+<text x="139.5" y="332" font-size="13" fill="#191919" text-anchor="middle">GPT-6-luna</text>
+<text x="139.5" y="349" font-size="11.5" fill="#666666" text-anchor="middle">3,362 / 3 blocks</text>
+<path d="M271.5,312 v-199.6 a4,4 0 0 1 4,-4 h16 a4,4 0 0 1 4,4 v199.6 z" fill="#257de0"/>
+<text x="283.5" y="102.4" font-size="12" font-weight="600" fill="#191919" text-anchor="middle">98%</text>
+<path d="M301.5,312 v-70.4 a4,4 0 0 1 4,-4 h16 a4,4 0 0 1 4,4 v70.4 z" fill="#f47230"/>
+<text x="313.5" y="231.6" font-size="12" font-weight="600" fill="#191919" text-anchor="middle">36%</text>
+<text x="298.5" y="332" font-size="13" fill="#191919" text-anchor="middle">Haiku</text>
+<text x="298.5" y="349" font-size="11.5" fill="#666666" text-anchor="middle">2,372 / 193 blocks</text>
+<path d="M430.5,312 v-198.3 a4,4 0 0 1 4,-4 h16 a4,4 0 0 1 4,4 v198.3 z" fill="#257de0"/>
+<text x="442.5" y="103.7" font-size="12" font-weight="600" fill="#191919" text-anchor="middle">97%</text>
+<path d="M460.5,312 v-119.8 a4,4 0 0 1 4,-4 h16 a4,4 0 0 1 4,4 v119.8 z" fill="#f47230"/>
+<text x="472.5" y="182.2" font-size="12" font-weight="600" fill="#191919" text-anchor="middle">60%</text>
+<text x="457.5" y="332" font-size="13" fill="#191919" text-anchor="middle">Grok</text>
+<text x="457.5" y="349" font-size="11.5" fill="#666666" text-anchor="middle">2,276 / 672 blocks</text>
+<path d="M589.5,312 v-191.9 a4,4 0 0 1 4,-4 h16 a4,4 0 0 1 4,4 v191.9 z" fill="#257de0"/>
+<text x="601.5" y="110.1" font-size="12" font-weight="600" fill="#191919" text-anchor="middle">94%</text>
+<path d="M619.5,312 v-153.3 a4,4 0 0 1 4,-4 h16 a4,4 0 0 1 4,4 v153.3 z" fill="#f47230"/>
+<text x="631.5" y="148.7" font-size="12" font-weight="600" fill="#191919" text-anchor="middle">76%</text>
+<text x="616.5" y="332" font-size="13" fill="#191919" text-anchor="middle">DeepSeek</text>
+<text x="616.5" y="349" font-size="11.5" fill="#666666" text-anchor="middle">2,209 / 582 blocks</text>
+<text x="24" y="370" font-size="11.5" fill="#666666">Under each model: blueprint blocks placed with !newAction / with !placeHere. GPT-6-luna’s 3 are too few for a share.</text>
+<text x="24" y="387" font-size="11.5" fill="#666666">Runs: hard3x6-20261216 and hard3x6-combined-20261216 (code 8e3a1cbc59dd). Script: research/profiling/tool_instructions.py.</text>
+</svg>

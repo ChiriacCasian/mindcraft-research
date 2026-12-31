@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<rect width="720" height="420" fill="#ffffff"/>
+<text x="60" y="30" font-size="17" font-weight="600" fill="#191919">Pass rate with and without a team lead</text>
+<text x="60" y="52" font-size="12.5" fill="#666666">6 agents, crafting tasks: hard2.0x2-crafting + hard2.1x2. 24 runs per model and condition.</text>
+<rect x="60" y="68" width="12" height="12" rx="3" fill="#b4b4b4"/><text x="78" y="78.5" font-size="12.5" fill="#191919">Baseline</text>
+<rect x="152" y="68" width="12" height="12" rx="3" fill="#257de0"/><text x="170" y="78.5" font-size="12.5" fill="#191919">Team lead (jill)</text>
+<line x1="60" x2="696" y1="322.0" y2="322.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52" y="326.0" font-size="11.5" fill="#666666" text-anchor="end">0%</text>
+<line x1="60" x2="696" y1="267.5" y2="267.5" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52" y="271.5" font-size="11.5" fill="#666666" text-anchor="end">25%</text>
+<line x1="60" x2="696" y1="213.0" y2="213.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52" y="217.0" font-size="11.5" fill="#666666" text-anchor="end">50%</text>
+<line x1="60" x2="696" y1="158.5" y2="158.5" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52" y="162.5" font-size="11.5" fill="#666666" text-anchor="end">75%</text>
+<line x1="60" x2="696" y1="104.0" y2="104.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="52" y="108.0" font-size="11.5" fill="#666666" text-anchor="end">100%</text>
+<path d="M98.6,322 L98.6,253.33333333333331 Q98.6,249.33333333333331 102.6,249.33333333333331 L118.6,249.33333333333331 Q122.6,249.33333333333331 122.6,253.33333333333331 L122.6,322 Z" fill="#b4b4b4"/>
+<path d="M124.6,322 L124.6,171.58333333333334 Q124.6,167.58333333333334 128.6,167.58333333333334 L144.6,167.58333333333334 Q148.6,167.58333333333334 148.6,171.58333333333334 L148.6,322 Z" fill="#257de0"/>
+<text x="123.6" y="158.58333333333334" font-size="12.5" font-weight="600" fill="#191919" text-anchor="middle">33% → 71%</text>
+<text x="123.6" y="342" font-size="12.5" font-weight="400" fill="#191919" text-anchor="middle">Haiku</text>
+<text x="123.6" y="359" font-size="11.5" fill="#666666" text-anchor="middle">8/24 → 17/24</text>
+<path d="M225.8,322 L225.8,226.08333333333331 Q225.8,222.08333333333331 229.8,222.08333333333331 L245.8,222.08333333333331 Q249.8,222.08333333333331 249.8,226.08333333333331 L249.8,322 Z" fill="#b4b4b4"/>
+<path d="M251.8,322 L251.8,253.33333333333331 Q251.8,249.33333333333331 255.8,249.33333333333331 L271.8,249.33333333333331 Q275.8,249.33333333333331 275.8,253.33333333333331 L275.8,322 Z" fill="#257de0"/>
+<text x="250.8" y="213.08333333333331" font-size="12.5" font-weight="600" fill="#191919" text-anchor="middle">46% → 33%</text>
+<text x="250.8" y="342" font-size="12.5" font-weight="400" fill="#191919" text-anchor="middle">GPT-6-luna</text>
+<text x="250.8" y="359" font-size="11.5" fill="#666666" text-anchor="middle">11/24 → 8/24</text>
+<path d="M353.0,322 L353.0,226.08333333333331 Q353.0,222.08333333333331 357.0,222.08333333333331 L373.0,222.08333333333331 Q377.0,222.08333333333331 377.0,226.08333333333331 L377.0,322 Z" fill="#b4b4b4"/>
+<path d="M379.0,322 L379.0,253.33333333333331 Q379.0,249.33333333333331 383.0,249.33333333333331 L399.0,249.33333333333331 Q403.0,249.33333333333331 403.0,253.33333333333331 L403.0,322 Z" fill="#257de0"/>
+<text x="378.0" y="213.08333333333331" font-size="12.5" font-weight="600" fill="#191919" text-anchor="middle">46% → 33%</text>
+<text x="378.0" y="342" font-size="12.5" font-weight="400" fill="#191919" text-anchor="middle">Grok</text>
+<text x="378.0" y="359" font-size="11.5" fill="#666666" text-anchor="middle">11/24 → 8/24</text>
+<path d="M480.2,322 L480.2,289.6666666666667 Q480.2,285.6666666666667 484.2,285.6666666666667 L500.2,285.6666666666667 Q504.2,285.6666666666667 504.2,289.6666666666667 L504.2,322 Z" fill="#b4b4b4"/>
+<path d="M506.2,322 L506.2,289.6666666666667 Q506.2,285.6666666666667 510.2,285.6666666666667 L526.2,285.6666666666667 Q530.2,285.6666666666667 530.2,289.6666666666667 L530.2,322 Z" fill="#257de0"/>
+<text x="505.2" y="276.6666666666667" font-size="12.5" font-weight="600" fill="#191919" text-anchor="middle">17% → 17%</text>
+<text x="505.2" y="342" font-size="12.5" font-weight="400" fill="#191919" text-anchor="middle">DeepSeek</text>
+<text x="505.2" y="359" font-size="11.5" fill="#666666" text-anchor="middle">4/24 → 4/24</text>
+<path d="M617.4,322 L617.4,248.79166666666669 Q617.4,244.79166666666669 621.4,244.79166666666669 L637.4,244.79166666666669 Q641.4,244.79166666666669 641.4,248.79166666666669 L641.4,322 Z" fill="#b4b4b4"/>
+<path d="M643.4,322 L643.4,241.97916666666669 Q643.4,237.97916666666669 647.4,237.97916666666669 L663.4,237.97916666666669 Q667.4,237.97916666666669 667.4,241.97916666666669 L667.4,322 Z" fill="#257de0"/>
+<text x="642.4" y="228.97916666666669" font-size="12.5" font-weight="600" fill="#191919" text-anchor="middle">35% → 39%</text>
+<text x="642.4" y="342" font-size="12.5" font-weight="600" fill="#191919" text-anchor="middle">All models</text>
+<text x="642.4" y="359" font-size="11.5" fill="#666666" text-anchor="middle">34/96 → 37/96</text>
+<line x1="573.8" x2="573.8" y1="98" y2="362" stroke="#e7e7e7" stroke-width="1"/>
+<text x="60" y="398" font-size="11.5" fill="#666666">Haiku: p = 0.02 (Fisher exact). All models: p = 0.77. Lead × model interaction: p = 0.0005 (logistic regression with task).</text>
+<text x="60" y="414" font-size="11.5" fill="#666666">Lead runs 2026-12-15, baselines 2026-12-07/08. Details: research/project/analysis/lead_experiment.md</text>
+</svg>
